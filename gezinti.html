@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- Bu dosyayı araclar/yap.py, index.html dosyasından üretir. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d2420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Yerimiz Var: Gezinti</title>
+<link rel="icon" href="data:,">
+<style>html,body{background:#1d2420;margin:0}</style>
+<script>
+  // SÜRÜM: her yayında yalnız bu sayı değişir. Dosyalar da bu sayıyla çağrılır,
+  // böylece telefon eski dosyaları kullanmaz.
+  window.YV = { gezinti: true, surum: '0.5.0' };
+  (function () {
+    var v = '?v=' + YV.surum;
+    var css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'css/stil.css' + v;
+    document.head.appendChild(css);
+  })();
+</script>
+</head>
+<body>
+  <canvas id="tuval"></canvas>
+
+  <div id="oyunArayuz" hidden>
+    <div id="ust">
+      <div id="zaman"><span id="gunYazi"></span><b id="saatYazi"></b></div>
+      <div class="ustSag">
+        <button id="cantaDugme" type="button"></button>
+        <button id="araDugme" type="button"><i></i><i></i></button>
+      </div>
+    </div>
+    <div id="ikinci"><div id="gorev"></div><button id="haritaDugme" type="button"></button></div>
+    <div id="bildirim" role="status"></div>
+
+    <div id="joyAlan"></div>
+    <div id="joy"><div id="joyIc"></div><div id="joyTop"></div></div>
+
+    <div id="dugmeler">
+      <div id="sureSec" hidden></div>
+      <button id="saatDugme" type="button"></button>
+      <button id="kullanDugme" type="button"></button>
+      <button id="kosDugme" type="button"><span id="kosYazi"></span></button>
+    </div>
+  </div>
+
+  <div id="perde"><div id="panel"></div></div>
+  <div id="surum"></div>
+  <div id="hata" hidden></div>
+<script>
+  // Oyun dosyaları, sayfa hazır olduktan sonra yüklenir. Sıra önemli: önce ayarlar ve metinler, en son oyun.
+  ['ayarlar', 'metinler', 'harita', 'gorseller', 'onlar', 'ekip', 'kapi', 'kamyon', 'suru', 'kayit', 'kontrol', 'ses', 'efekt', 'arayuz', 'cizim', 'oyun'].forEach(function (ad) {
+    var s = document.createElement('script');
+    s.src = 'js/' + ad + '.js' + '?v=' + YV.surum; s.async = false;
+    document.head.appendChild(s);
+  });
+</script>
+</body>
+</html>
