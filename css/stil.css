@@ -48,12 +48,31 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
 #panel li{padding:9px 0;border-top:1px solid rgba(244,234,208,.16)}
 .gecici{display:inline-block;background:var(--hardal);color:#241a06;font-weight:700;font-size:12px;border-radius:4px;padding:1px 6px;vertical-align:2px}
 .ana{display:block;width:100%;min-height:56px;margin-top:16px!important;border-radius:12px;background:var(--hardal);color:#241a06;font-size:20px;font-weight:700}
-.yapisik{position:sticky;bottom:0}
+.yapisik{position:sticky;bottom:0;box-shadow:0 0 0 12px var(--zemin),0 20px 0 12px var(--zemin)}#panel{--zemin:#28322c}#panel.defter{--zemin:#efe3c3}
 .satir{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(244,234,208,.16)}
 .satir canvas{width:36px;height:36px}.satir div{flex:1;font-size:18px}.satir span{display:block;font-size:14px;color:#c4c0a8}
 .kucuk{min-height:44px;padding:0 16px;border-radius:10px;background:#47544b;font-size:16px;font-weight:600}
 .depoListe{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
 .depoListe canvas{width:36px;height:36px;display:block;margin:0 auto 2px}.depoListe b{display:block;font-size:20px}.depoListe span{font-size:13px;color:#c4c0a8}
-.depoListe .yok{opacity:.45}
+#panel.defter{background:#efe3c3;color:#2c2a21}
+.defter li,.defter .satir{border-color:rgba(80,62,30,.2)!important}
+.defter .depoListe span,.defter .kisi span,.defter .isler span{color:#6a6146}
+.defter .ana{background:#a5432f;color:#fff6df}
+.ana.ikinci{background:#47544b;color:var(--krem);margin-top:10px!important;box-shadow:none}
+#panel .not{margin:0;font-size:16px}#panel .not li{padding:6px 0}#panel .not li:first-child{border-top:0}
+#panel .uyari{color:#a5432f;font-weight:700;margin:10px 0 0}
+.depoListe .az b{color:#e08a6a}.defter .depoListe .az b{color:#b5371f}
+.moral{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px}
+.cubuk{flex:1;height:12px;border-radius:6px;background:rgba(120,105,70,.35);overflow:hidden}.cubuk i{display:block;height:100%;background:#6f9148;border-radius:6px}
+.moral .sayi{padding-left:10px;border-left:1px solid rgba(120,105,70,.5)}
+.kisi{display:flex;width:100%;align-items:center;gap:12px;padding:7px 0;background:none;text-align:left;border-top:1px solid rgba(80,62,30,.2);touch-action:pan-y}
+.kisi .portre{width:52px;height:52px;border-radius:10px}.kisi div{flex:1;min-width:0}
+.kisi b{display:block;font-size:18px;line-height:1.2}.kisi span{font-size:14px}
+.kisi em{font-style:normal;font-weight:600;font-size:15px;background:#dccb9c;border-radius:9px;padding:11px 12px;max-width:46%}
+.kisi.acik em{background:#2f4a3c;color:#f4ead0}.kisi em.yarali{background:none;color:#a5432f}
+.isler{display:grid;gap:8px;margin:4px 0 14px}
+.isler button{display:block;text-align:left;min-height:52px;padding:9px 13px;border-radius:10px;background:#dccb9c;touch-action:pan-y}
+.isler b{font-size:17px}.isler span,.isler small{display:block;font-size:14px;line-height:1.3}.isler small{color:#a5432f}
+.isler .secili{background:#2f4a3c;color:#f4ead0}.isler .secili span{color:#cfd3b5}.isler button:disabled{opacity:.42}
 #surum{position:absolute;right:10px;bottom:calc(var(--alt) + 6px);font-size:12px;color:rgba(244,234,208,.8);text-shadow:0 1px 2px #000;pointer-events:none}
 #hata{position:absolute;left:10px;right:10px;top:45%;background:var(--kiremit);color:#fff;padding:12px;border-radius:8px;font-size:15px;-webkit-user-select:text;user-select:text}

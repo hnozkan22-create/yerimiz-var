@@ -1,6 +1,6 @@
 // EKRAN YAZILARI VE PANELLER
 (function () {
-  var M = YV.metin, yaz = YV.yaz, el = function (id) { return document.getElementById(id); };
+  var M = YV.metin, yaz = YV.yaz, EK = YV.ekip, el = function (id) { return document.getElementById(id); };
   var son = {}, bildirimZaman = 0;
 
   // Yazı değişmediyse sayfaya dokunma: telefon yorulmasın.
@@ -8,20 +8,21 @@
   function sinif(id, ad, acik) { var k = id + '.' + ad; if (son[k] !== acik) { son[k] = acik; el(id).classList.toggle(ad, acik); } }
   function yap(etiket, sinifAdi, metin) { var e = document.createElement(etiket); if (sinifAdi) e.className = sinifAdi; if (metin != null) e.textContent = metin; return e; }
 
-  function bildir(metin) {
-    var b = el('bildirim'); b.textContent = metin; b.classList.add('acik');
+  function bildir(metin, gecici) {
+    var b = el('bildirim'); b.textContent = metin + ' '; if (gecici) b.appendChild(yap('small', 'gecici', M.gecici.etiket)); b.classList.add('acik');
     clearTimeout(bildirimZaman); bildirimZaman = setTimeout(function () { b.classList.remove('acik'); }, 2600);
   }
 
   function guncelle(D) {
     var ss = Math.floor(D.saatKac), dk = Math.floor((D.saatKac - ss) * 6) * 10;
     koy('gunYazi', yaz(M.zaman.gun, { n: D.gun })); koy('saatYazi', String(ss).padStart(2, '0') + ':' + String(dk).padStart(2, '0'));
-    koy('cantaDugme', yaz(M.dugme.canta, { n: YV.oyun.cantaYer(), k: YV.ayar.canta.kapasite }));
-    sinif('cantaDugme', 'dolu', YV.oyun.cantaYer() >= YV.ayar.canta.kapasite);
+    koy('cantaDugme', yaz(M.dugme.canta, { n: YV.oyun.cantaYer(), k: YV.oyun.kapasite() }));
+    sinif('cantaDugme', 'dolu', YV.oyun.cantaYer() >= YV.oyun.kapasite());
     koy('gorev', D.gorev);
 
     var y = D.yakin, m = M.dugme.kullan;
-    if (y) m = y === D.saat ? M.dugme.saatAl : y === YV.harita.depo ? M.dugme.depo : M.dugme.al + ': ' + M.esya[y.tip];
+    if (y) m = y === D.saat ? M.dugme.saatAl : y === YV.harita.depo ? M.dugme.depo : y === YV.harita.kilit ? (D.yoldaslar.some(function (k) { return k.kisi === 'yagiz'; }) ? M.dugme.kapiAc : M.dugme.kilitli) :
+      y.kisi ? yaz(M.dugme.konus, { ad: M.kisi[y.kisi].ad }) : M.dugme.al + ': ' + M.esya[y.tip];
     koy('kullanDugme', m); sinif('kullanDugme', 'hazir', !!y);
 
     var s = D.saat;
@@ -34,8 +35,8 @@
   }
 
   // ---------- Paneller ----------
-  function panelAc(doldur) {
-    var p = el('panel'); p.textContent = ''; p.scrollTop = 0; doldur(p); el('perde').hidden = false;
+  function panelAc(doldur, sinifAdi, kaydirma) {
+    var p = el('panel'); p.textContent = ''; p.className = sinifAdi || ''; doldur(p); el('perde').hidden = false; p.scrollTop = kaydirma || 0;
   }
   function panelKapat() { el('perde').hidden = true; }
   function dugme(p, metin, is, ek) { var b = yap('button', 'ana ' + (ek || ''), metin); b.type = 'button'; b.onclick = is; p.appendChild(b); return b; }
@@ -43,44 +44,106 @@
   function simge(tip) {
     var t = yap('canvas'); t.width = t.height = 72; var c = t.getContext('2d'); c.translate(36, 38); c.scale(2.9, 2.9); YV.gorsel.esya(c, tip, 0, 0); return t;
   }
-  function depoListe(p, D) {
-    p.appendChild(yap('h2', '', M.panel.depo));
+  var KAYNAK_SIMGE = { yemek: 'konserve', su: 'su', yakit: 'yakit', ilac: 'ilac', pil: 'pil' };
+  function kaynaklar(p, E) {
     var l = yap('div', 'depoListe');
-    Object.keys(YV.ayar.esya).forEach(function (t) {
-      var k = yap('div', D.depo[t] ? '' : 'yok'); k.appendChild(simge(t)); k.appendChild(yap('b', '', D.depo[t] || 0)); k.appendChild(yap('span', '', M.esya[t])); l.appendChild(k);
+    Object.keys(M.kaynak).forEach(function (t) {
+      var az = (t === 'su' && E.kaynak.su < EK.kisiSayisi()) || (t === 'yemek' && E.kaynak.yemek < EK.yemekGerek(E, 'tam')) || (t === 'yakit' && !E.kaynak.yakit);
+      var k = yap('div', az ? 'az' : ''); k.appendChild(simge(KAYNAK_SIMGE[t])); k.appendChild(yap('b', '', E.kaynak[t])); k.appendChild(yap('span', '', M.kaynak[t])); l.appendChild(k);
     });
     p.appendChild(l);
+    var m = yap('div', 'moral'), c = yap('div', 'cubuk'), d = yap('i'); d.style.width = E.moral + '%'; c.appendChild(d);
+    m.appendChild(yap('b', '', M.moral.ad)); m.appendChild(c); m.appendChild(yap('span', '', M.moral.duzey[Math.min(4, Math.floor(E.moral / 20))]));
+    m.appendChild(yap('span', 'sayi', yaz(M.moral.kisi, { n: EK.kisiSayisi() }))); p.appendChild(m);
   }
+  function notlar(p, baslik, liste) {
+    if (!liste.length) return;
+    p.appendChild(yap('h2', '', baslik)); var u = yap('ul', 'not'); liste.forEach(function (n) { u.appendChild(yap('li', '', n)); }); p.appendChild(u);
+  }
+  function portre(kisi) {
+    var t = yap('canvas', 'portre'); t.width = t.height = 112; YV.gorsel.portre(t.getContext('2d'), kisi, 112); return t;
+  }
+  function isBilgi(is, kisi) { return M.is[is][kisi] || M.is[is].bilgi; }
 
   var panel = {
-    baslik: function (is) {
+    baslik: function (yeni, kayittan) {
       panelAc(function (p) {
         p.appendChild(yap('h1', '', M.oyunAdi)); geciciMetin(p, M.gecici.giris);
         var u = yap('ul'); M.baslik.kurallar.forEach(function (k) { u.appendChild(yap('li', '', k)); }); p.appendChild(u);
-        dugme(p, M.baslik.basla, is);
+        if (!kayittan) { dugme(p, M.baslik.basla, yeni); return; }
+        dugme(p, M.dugme.kayittan, kayittan);
+        var emin = false, b = dugme(p, M.dugme.yeniOyun, function () { if (emin) yeni(); else { emin = true; b.textContent = M.dugme.yeniOyunEmin; } }, 'ikinci');
       });
     },
-    ara: function (is) { panelAc(function (p) { p.appendChild(yap('h1', '', M.panel.ara)); dugme(p, M.dugme.devam, is); }); },
+    // Defter: kaynaklar, dün gece olanlar ve iş dağıtımı
+    sabah: function (D, degisti, basla) {
+      var E = D.ekip, acik = null;
+      function ciz(kaydirma) {
+        panelAc(function (p) {
+          p.appendChild(yap('h1', '', yaz(M.panel.sabah, { n: D.gun }))); geciciMetin(p, M.gecici.sabah);
+          kaynaklar(p, E);
+          if (!E.jenerator) p.appendChild(yap('p', 'uyari', M.panel.jenBozuk));
+          notlar(p, M.panel.dunGece, E.notlar);
+          p.appendChild(yap('h2', '', M.panel.isler));
+          EK.KISILER.forEach(function (k) {
+            var d = E.kisiler[k], s = yap('button', 'kisi' + (acik === k ? ' acik' : '')), y = yap('div'); s.type = 'button';
+            s.appendChild(portre(k)); y.appendChild(yap('b', '', M.kisi[k].ad)); y.appendChild(yap('span', '', M.kisi[k].is)); s.appendChild(y);
+            s.appendChild(yap('em', d.yarali ? 'yarali' : '', d.yarali ? yaz(M.ekip.yarali, { n: d.yarali }) : M.is[d.is].ad));
+            s.disabled = !!d.yarali; s.setAttribute('aria-expanded', acik === k);
+            s.onclick = function () { acik = acik === k ? null : k; ciz(el('panel').scrollTop); };
+            p.appendChild(s);
+            if (acik !== k) return;
+            var l = yap('div', 'isler');
+            EK.ISLER.forEach(function (is) {
+              if (!EK.olur(k, is)) return;
+              var b = yap('button', d.is === is ? 'secili' : ''); b.type = 'button'; b.appendChild(yap('b', '', M.is[is].ad)); b.appendChild(yap('span', '', isBilgi(is, k)));
+              var baska = is === 'dinlen' ? [] : EK.yapanlar(E, is).filter(function (x) { return x !== k; });
+              if (baska.length) b.appendChild(yap('small', '', yaz(M.ekip.onunYerine, { ad: baska.map(function (x) { return M.kisi[x].ad; }).join(', ') })));
+              b.onclick = function () { EK.ata(E, k, is); acik = null; degisti(); ciz(el('panel').scrollTop); };
+              l.appendChild(b);
+            });
+            p.appendChild(l);
+          });
+          dugme(p, M.dugme.gunBasla, basla, 'yapisik');
+        }, 'defter', kaydirma);
+      }
+      ciz(0);
+    },
+    ara: function (is, bitir) {
+      panelAc(function (p) { p.appendChild(yap('h1', '', M.panel.ara)); dugme(p, M.dugme.devam, is); if (bitir) dugme(p, M.dugme.gunuBitir, bitir, 'ikinci'); });
+    },
     canta: function (D, birak, kapat) {
       panelAc(function (p) {
-        p.appendChild(yap('h1', '', yaz(M.dugme.canta, { n: YV.oyun.cantaYer(), k: YV.ayar.canta.kapasite })));
+        p.appendChild(yap('h1', '', yaz(M.dugme.canta, { n: YV.oyun.cantaYer(), k: YV.oyun.kapasite() })));
         if (!D.canta.length) p.appendChild(yap('p', '', M.panel.bos));
         D.canta.forEach(function (e, i) {
           var s = yap('div', 'satir'), y = yap('div'); s.appendChild(simge(e.tip));
           y.appendChild(yap('b', '', M.esya[e.tip])); y.appendChild(yap('span', '', yaz(M.esyaYer, { n: YV.ayar.esya[e.tip].yer }))); s.appendChild(y);
           var b = yap('button', 'kucuk', M.dugme.birak); b.type = 'button'; b.onclick = function () { birak(i); }; s.appendChild(b); p.appendChild(s);
         });
-        depoListe(p, D); dugme(p, M.dugme.devam, kapat, 'yapisik');
+        p.appendChild(yap('h2', '', M.panel.depo)); kaynaklar(p, D.ekip); dugme(p, M.dugme.devam, kapat, 'yapisik');
       });
     },
     yakalandi: function (is) {
       panelAc(function (p) { p.appendChild(yap('h1', '', M.panel.yakalandi)); geciciMetin(p, M.gecici.yakalandi); p.appendChild(yap('p', '', M.panel.yakalandiBilgi)); dugme(p, M.dugme.yeniden, is); });
     },
-    aksam: function (D, is) {
+    aksam: function (D, sec) {
+      var E = D.ekip;
       panelAc(function (p) {
-        p.appendChild(yap('h1', '', yaz(M.panel.aksam, { n: D.gun }))); geciciMetin(p, M.gecici.aksam); p.appendChild(yap('p', '', M.panel.aksamBilgi));
-        depoListe(p, D); dugme(p, M.dugme.yeniGun, is);
-      });
+        p.appendChild(yap('h1', '', yaz(M.panel.aksam, { n: D.gun }))); geciciMetin(p, M.gecici.aksam);
+        notlar(p, M.panel.bugun, E.aksam); kaynaklar(p, E);
+        p.appendChild(yap('h2', '', M.panel.sofra));
+        p.appendChild(yap('p', '', yaz(M.panel.suGider, { n: Math.min(E.kaynak.su, EK.kisiSayisi()) })));
+        var l = yap('div', 'isler');
+        ['bol', 'tam', 'yarim', 'yok'].forEach(function (t) {
+          var n = EK.yemekGerek(E, t), yeter = n <= E.kaynak.yemek;
+          if (t === 'yok' && EK.yemekGerek(E, 'yarim') <= E.kaynak.yemek) return; // yemek varken kimse aç yatmaz
+          var b = yap('button'); b.type = 'button'; b.disabled = !yeter;
+          b.appendChild(yap('b', '', M.panel.porsiyon[t])); b.appendChild(yap('span', '', yaz(M.panel.porsiyonGider, { n: n })));
+          b.onclick = function () { sec(t); }; l.appendChild(b);
+        });
+        p.appendChild(l);
+      }, 'defter');
     }
   };
 

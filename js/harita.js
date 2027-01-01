@@ -51,6 +51,14 @@
   koy('kasa', 27, 18, 2, 1);
   koy('cop', 27, 3, 2, 1); koy('cop', 22, 3, 2, 1);
 
+  // Kilitli depo: kapısını Yağız açar.
+  alan(33, 3, 1, 4, 'beton'); alan(35, 4, 4, 3, 'market');
+  koy('duvar', 34, 3, 6, 1); koy('duvar', 34, 7, 6, 1); koy('duvar', 39, 4, 1, 3);
+  koy('duvar', 34, 4, 1, 1); koy('duvar', 34, 6, 1, 1);
+  koy('kilitKapi', 34, 5, 1, 1);
+  var kilit = { x: 34.5 * K, y: 5.5 * K };
+  function kilitAc(acik) { kapat(34, 5, 1, 1, acik ? 2 : 1); } // açılsa da onlar giremez
+
   // --- Tarla ve yol ---
   alan(27, 26, 2, 20, 'toprak');
   alan(22, 44, 7, 2, 'toprak');
@@ -76,6 +84,9 @@
   koy('lojmanBina', 11, 78, 7, 4);
   koy('ahir', 28, 78, 8, 4);
   koy('tulumba', 19, 69, 1, 1);
+  koy('jenerator', 26, 68, 1, 1);
+  koy('camasir', 12, 69, 5, 1, { gecilir: true });
+  koy('bank', 26, 76, 2, 1);
   alan(20, 78, 6, 4, 'bahce');
   koy('depo', 22, 73, 2, 1, { gecilir: true });
 
@@ -84,9 +95,9 @@
   for (var x = 0; x < W; x++) { agac(x, 0); agac(x, 1); for (var y2 = 85; y2 < H; y2++) if ((x + y2) % 2) agac(x, y2); }
   for (var y = 0; y < H; y++) { agac(0, y); agac(W - 1, y); }
   kapat(0, 0, W, 1, 1); kapat(0, 90, W, 1, 1);
-  [[3, 4], [7, 6], [11, 5], [13, 9], [5, 10], [36, 4], [41, 6], [44, 3], [37, 9], [44, 10], [3, 34], [14, 34], [25, 34], [35, 34],
+  [[3, 4], [7, 6], [11, 5], [13, 9], [5, 10], [41, 6], [44, 3], [37, 9], [44, 10], [3, 34], [14, 34], [25, 34], [35, 34],
    [43, 34], [2, 46], [9, 45], [17, 46], [33, 46], [40, 46], [45, 51], [2, 52], [4, 62], [5, 70], [3, 78], [42, 64], [44, 72], [41, 80],
-   [10, 69], [36, 69], [19, 62], [26, 62], [20, 76], [36, 76]].forEach(function (a) { agac(a[0], a[1]); });
+   [10, 69], [36, 69], [19, 62], [27, 61], [20, 76], [36, 76]].forEach(function (a) { agac(a[0], a[1]); });
 
   function kareEngel(x, y) { return (x < 0 || y < 0 || x >= W || y >= H) ? 1 : engel[y * W + x]; }
   function kapaliMi(x, y, onlarMi) { var e = kareEngel(x, y); return e === 1 || (onlarMi && e === 2); }
@@ -175,15 +186,20 @@
       ['un', 20.6, 10.5], ['konserve', 22.5, 10.5], ['ilac', 26.6, 10.5], ['ilac', 29, 10.5],
       ['su', 20.6, 13.5], ['su', 22.6, 13.5], ['konserve', 26.6, 13.5], ['un', 28.8, 13.5],
       ['pil', 20.6, 16.5], ['konserve', 23.2, 16.5], ['pil', 26.8, 16.5], ['su', 29, 16.5],
-      ['pil', 28.4, 18.5], ['konserve', 18.8, 8.8]
+      ['pil', 28.4, 18.5], ['konserve', 18.8, 8.8], ['yakit', 26.4, 5.2], ['yakit', 39, 26.6],
+      ['yakit', 38.4, 4.6, 'kilitli'], ['yakit', 38.4, 6.3, 'kilitli'], ['un', 37.2, 4.5, 'kilitli'], ['ilac', 36.2, 4.5, 'kilitli'], ['konserve', 37, 6.5, 'kilitli']
     ],
+    isaretYerleri: [[3.5, 11.5], [43.5, 11.5], [12.5, 10.6], [37.5, 34.6], [11.5, 34.6], [6.5, 46]],
+    kilit: kilit, kilitAc: kilitAc,
+    // Herkesin lojmanda işini yaptığı yer
+    isYerleri: { mutfak: [19.4, 66.6], su: [20.5, 69.6], bahce: [21.5, 77.6], hayvan: [27, 79.6], jenerator: [25.5, 69.4], nobet: [24.7, 62], revir: [26.9, 74.7], harita: [26.6, 66.4], dinlen: [26.6, 77.6] },
     onlar: [
       [33, 41], [17.5, 50],
       [7, 24], [14, 22.6], [21.3, 23.6], [30.4, 21.8], [33.5, 24.6], [40, 23],
       [21.5, 11.8], [28.5, 14.8], [30.8, 9],
       [25, 5.5], [33.5, 9.5]
     ],
-    isiklar: [[18.2, 65.5], [27.8, 65.5], [18.2, 73.5], [27.8, 73.5], [18.2, 79.5], [22, 59.6], [24, 59.6]],
+    isiklar: [[13, 67.5], [16, 67.5], [30, 67.5], [33, 67.5], [13, 75.5], [16, 75.5], [30, 75.5], [33, 75.5], [14.5, 81.5], [22, 59.6], [24, 59.6]],
     kapaliMi: kapaliMi, zeminTip: zeminTip, carpis: carpis, yolAcik: yolAcik,
     uzaklikAlani: uzaklikAlani, yolAlani: yolAlani, sonrakiKare: sonrakiKare, ulasilir: ulasilir, icinde: icinde
   };
