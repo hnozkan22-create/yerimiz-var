@@ -1,0 +1,131 @@
+// EKRANA ÇİZME: kamera, harita parçaları, karanlık, ses halkaları, yön okları.
+(function () {
+  var K = YV.ayar.kare, H = YV.harita, G = YV.gorsel, T = document.getElementById('tuval'), c = T.getContext('2d', { alpha: false });
+  var PARCA = 8, parcalar = new Map(), olcek = 1, dpr = 1, gw = 1, gh = 1, kam = { x: 0, y: 0 }, catiSaydam = 1, catiResim = null;
+  var agaclar = H.nesneler.filter(function (n) { return n.tip === 'agac'; });
+
+  function boyutla() {
+    dpr = Math.min(2, devicePixelRatio || 1); // orta seviye telefon için üst sınır
+    T.width = Math.round(innerWidth * dpr); T.height = Math.round(innerHeight * dpr);
+    var eski = olcek;
+    olcek = Math.max(1, Math.round(Math.min(T.width, T.height) / YV.ayar.ekrandaKare)) / K; // kare tam piksel olsun, çizgi kalmasın
+    gw = T.width / olcek; gh = T.height / olcek;
+    if (eski !== olcek || !catiResim) {
+      parcalar.clear();
+      var m = H.market;
+      catiResim = document.createElement('canvas');
+      catiResim.width = m.w * K * olcek; catiResim.height = (m.h + 1) * K * olcek;
+      var b = catiResim.getContext('2d'); b.scale(olcek, olcek); b.translate(-m.x * K, -m.y * K); G.marketCati(b);
+    }
+  }
+
+  // Değişmeyen zemin ve binalar 8x8 karelik resimlere bir kez çizilir.
+  function parca(px, py) {
+    var ad = px + ',' + py, p = parcalar.get(ad);
+    if (p) { parcalar.delete(ad); parcalar.set(ad, p); return p; }
+    p = parcalar.size >= 30 ? parcalar.get(parcalar.keys().next().value) : document.createElement('canvas');
+    if (parcalar.size >= 30) parcalar.delete(parcalar.keys().next().value);
+    p.width = p.height = Math.round(PARCA * K * olcek);
+    var b = p.getContext('2d'), x0 = px * PARCA, y0 = py * PARCA;
+    b.scale(olcek, olcek); b.translate(-x0 * K, -y0 * K);
+    for (var y = y0 - 1; y <= y0 + PARCA; y++) for (var x = x0 - 1; x <= x0 + PARCA; x++)
+      if (x >= 0 && y >= 0 && x < H.W && y < H.H) G.zemin(b, x, y);
+    H.nesneler.forEach(function (n) {
+      if (n.x + n.w + 2 < x0 || n.y + n.h + 2 < y0 || n.x - 2 > x0 + PARCA || n.y - 2 > y0 + PARCA) return;
+      G.nesne[n.tip](b, n, n.x * K, n.y * K, n.w * K, n.h * K);
+    });
+    parcalar.set(ad, p);
+    return p;
+  }
+
+  function sinirla(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function ciz(D, dt) {
+    var o = D.oyuncu, i, p;
+    // Kamera: oyuncu biraz yukarıda dursun, düğmelerin altında kalmasın.
+    var hx = sinirla(o.x - gw / 2, 0, Math.max(0, H.W * K - gw)), hy = sinirla(o.y - gh * 0.45, 0, Math.max(0, H.H * K - gh));
+    var t = D.kameraAtla ? 1 : Math.min(1, dt * 7); D.kameraAtla = false;
+    kam.x += (hx - kam.x) * t; kam.y += (hy - kam.y) * t;
+    var kx = Math.round(kam.x * olcek), ky = Math.round(kam.y * olcek), cam = { x: kx / olcek, y: ky / olcek };
+
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    var b = Math.round(PARCA * K * olcek);
+    for (var y = Math.floor(ky / b); y * b < ky + T.height; y++) for (var x = Math.floor(kx / b); x * b < kx + T.width; x++)
+      c.drawImage(parca(x, y), x * b - kx, y * b - ky);
+
+    c.setTransform(olcek, 0, 0, olcek, -kx, -ky);
+    function gorunur(n, pay) { return n.x > cam.x - pay && n.y > cam.y - pay && n.x < cam.x + gw + pay && n.y < cam.y + gh + pay; }
+
+    D.esyalar.forEach(function (e) {
+      if (e.alindi || !gorunur(e, 20)) return;
+      if (e === D.yakin) { c.strokeStyle = '#fff3c4'; c.lineWidth = 2; c.beginPath(); c.arc(e.x, e.y, 14 + Math.sin(D.zaman * 5), 0, 7); c.stroke(); }
+      G.esya(c, e.tip, e.x, e.y, 1.1);
+    });
+    if (D.saat.yerde) G.saat(c, D.saat.x, D.saat.y, D.saat.caliyor ? D.zaman : 0);
+    D.onlar.forEach(function (n) { if (gorunur(n, 30)) G.onlardanBiri(c, n, D.zaman); });
+    G.gokce(c, o);
+
+    // Market çatısı: içeri girince ya da kapıya varınca açılır.
+    var m = H.market, ac = H.icinde({ x: m.x, y: m.y - 1, w: m.w, h: m.h + 1.6 }, o.x, o.y);
+    catiSaydam += ((ac ? 0 : 1) - catiSaydam) * Math.min(1, dt * 6);
+    if (catiSaydam > 0.02) { c.globalAlpha = catiSaydam; c.drawImage(catiResim, m.x * K, m.y * K, m.w * K, (m.h + 1) * K); c.globalAlpha = 1; }
+
+    for (i = 0; i < agaclar.length; i++) {
+      p = agaclar[i]; var ax = p.x * K + 16, ay = p.y * K + 14;
+      if (!gorunur({ x: ax, y: ay }, 40)) continue;
+      c.globalAlpha = Math.hypot(ax - o.x, ay - o.y) < 40 ? 0.45 : 1; G.agacTepe(c, p);
+    }
+    c.globalAlpha = 1;
+
+    // Akşam
+    var k = D.karanlik;
+    if (k > 0) {
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      var sx = (o.x - cam.x) * olcek, sy = (o.y - cam.y) * olcek, yr = Math.min(T.width, T.height);
+      c.fillStyle = 'rgba(196,98,40,' + 0.24 * Math.sin(Math.PI * Math.min(1, k * 1.1)) + ')'; c.fillRect(0, 0, T.width, T.height);
+      var g = c.createRadialGradient(sx, sy, yr * 0.12, sx, sy, yr * 0.75);
+      g.addColorStop(0, 'rgba(18,24,46,' + 0.38 * k + ')'); g.addColorStop(1, 'rgba(12,16,34,' + 0.84 * k + ')');
+      c.fillStyle = g; c.fillRect(0, 0, T.width, T.height);
+      c.setTransform(olcek, 0, 0, olcek, -kx, -ky); c.globalCompositeOperation = 'lighter';
+      H.isiklar.forEach(function (l) {
+        var q = { x: l[0] * K, y: l[1] * K }; if (!gorunur(q, 80)) return;
+        var r = c.createRadialGradient(q.x, q.y, 2, q.x, q.y, 70);
+        r.addColorStop(0, 'rgba(255,190,95,' + 0.6 * k + ')'); r.addColorStop(1, 'rgba(255,160,60,0)');
+        c.fillStyle = r; c.fillRect(q.x - 70, q.y - 70, 140, 140);
+      });
+      c.globalCompositeOperation = 'source-over';
+    }
+
+    // Ses halkaları
+    D.halkalar.forEach(function (h) {
+      var u = h.t / h.omur, r = h.r * (1 - (1 - u) * (1 - u));
+      c.strokeStyle = 'rgba(255,248,222,' + (1 - u) * h.koyu + ')'; c.lineWidth = 2; c.beginPath(); c.arc(h.x, h.y, r, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(255,248,222,' + (1 - u) * 0.07 + ')'; c.fill();
+    });
+
+    yonOklari(D, cam);
+  }
+
+  function yonOklari(D, cam) {
+    if (D.mod === 'baslik') return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var w = innerWidth, h = innerHeight, oran = olcek / dpr;
+    function ok(hedef, yazi) {
+      var x = (hedef.x - cam.x) * oran, y = (hedef.y - cam.y) * oran;
+      if (x > 10 && x < w - 10 && y > 60 && y < h - 40) return;
+      var a = Math.atan2(y - h * 0.45, x - w / 2);
+      x = sinirla(x, 42, w - 42); y = sinirla(y, 128, h - 250);
+      c.font = '600 13px "Roboto Condensed","Avenir Next Condensed",sans-serif-condensed,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = 'rgba(24,30,26,.78)'; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill();
+      c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = 'rgba(24,30,26,.78)'; c.strokeText(yazi, x, y + 24);
+      c.fillStyle = '#f4ead0'; c.fillText(yazi, x, y + 24);
+      c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(8, 0); c.lineTo(-5, -6); c.lineTo(-2, 0); c.lineTo(-5, 6); c.fill(); c.restore();
+    }
+    if (!D.lojmanda) ok(H.lojmanKapi, YV.metin.harita.lojmanOk);
+    if (!D.marketteMi && !D.karanlik) ok(H.marketKapi, YV.metin.harita.marketOk);
+  }
+
+  addEventListener('resize', boyutla);
+  boyutla();
+  YV.cizim = { ciz: ciz };
+})();
