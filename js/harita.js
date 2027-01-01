@@ -283,7 +283,7 @@
       ['pil', 28.4, 18.5], ['konserve', 18.8, 8.8], ['yakit', 26.4, 5.2], ['yakit', 39, 26.6],
       ['yakit', 38.4, 4.6, 'kilitli'], ['yakit', 38.4, 6.3, 'kilitli'], ['un', 37.2, 4.5, 'kilitli'], ['ilac', 36.2, 4.5, 'kilitli'], ['konserve', 37, 6.5, 'kilitli']
     ]).concat(esyalar),
-    onlar: kay([
+    onlar: YV.gezinti ? [] : kay([
       [33, 41], [17.5, 50],
       [7, 24], [14, 22.6], [21.3, 23.6], [30.4, 21.8], [33.5, 24.6], [40, 23],
       [21.5, 11.8], [28.5, 14.8], [30.8, 9],
@@ -294,6 +294,7 @@
     kilit: kilit, kilitAc: kilitAc,
     // Herkesin lojmanda işini yaptığı yer
     isYerleri: kayNesne({ mutfak: [19.4, 66.6], su: [20.5, 69.6], bahce: [21.5, 77.6], hayvan: [27, 79.6], jenerator: [25.5, 69.4], nobet: [24.7, 62], revir: [26.9, 74.7], harita: [26.6, 66.4], dinlen: [26.6, 77.6] }),
+    bacalar: nesneler.filter(function (n) { return n.tip === 'lojmanBina'; }).map(function (n) { return [(n.x + n.w * 0.24) * K + 6, n.y * K + 6]; }),
     isiklar: kay([[13, 67.5], [16, 67.5], [30, 67.5], [33, 67.5], [13, 75.5], [16, 75.5], [30, 75.5], [33, 75.5], [14.5, 81.5], [22, 59.6], [24, 59.6]]),
     kapaliMi: kapaliMi, zeminTip: zeminTip, carpis: carpis, yolAcik: yolAcik,
     uzaklikAlani: uzaklikAlani, yolAlani: yolAlani, sonrakiKare: sonrakiKare, ulasilir: ulasilir, icinde: icinde

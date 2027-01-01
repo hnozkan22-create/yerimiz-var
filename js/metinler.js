@@ -45,7 +45,9 @@ YV.metin = {
   },
 
   baslik: {
-    basla: 'Başla',
+    basla: 'Başla', nasil: 'Nasıl oynanır', geri: 'Geri',
+    gezinti: 'Gezinti', gezintiBilgi: 'Haritada onlar yok. Gerisi oyunla aynı.',
+    gezintiKurallar: ['Joystick ile yürü, Koş ile hızlan.', 'Lojman kapısının sağında kamyon var.', 'Haritada bir yere dokun, ok orayı göstersin.', 'Hava kararınca lojmana dön, gün biter.'],
     kurallar: [
       'Onlar görmez. Sesi duyar, çok yaklaşırsan kokunu alır.',
       'Joystick\'i az itersen sessiz yürürsün.',
@@ -56,6 +58,7 @@ YV.metin = {
   },
 
   dugme: {
+    sesAcik: 'Ses: Açık', sesKapali: 'Ses: Kapalı', muzikAcik: 'Müzik: Açık', muzikKapali: 'Müzik: Kapalı',
     kos: 'Koş', kullan: 'Al / Kullan', al: 'Al', depo: 'Depoya bırak', saatAl: 'Saati al',
     saat: 'Saat kur', saatKurulu: '{n} sn', saatCaliyor: 'Çalıyor', saatYerde: 'Saat yerde',
     sure: '{n} sn', canta: 'Çanta {n}/{k}', ara: 'Ara ver',

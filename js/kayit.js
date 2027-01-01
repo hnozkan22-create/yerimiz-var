@@ -1,6 +1,6 @@
 // KAYIT: oyun telefonda saklanır. Kayıt bozuksa oyun çökmez, yeni oyun başlar.
 (function () {
-  var AD = 'yerimizvar.kayit', BICIM = 2, EK = YV.ekip, A = YV.ayar, H = YV.harita;
+  var AD = YV.gezinti ? 'yerimizvar.gezinti' : 'yerimizvar.kayit', BICIM = 2, EK = YV.ekip, A = YV.ayar, H = YV.harita;
 
   function paketle(D) {
     var o = D.oyuncu, s = D.saat, k = D.kamyon;

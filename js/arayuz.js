@@ -90,15 +90,36 @@
   }
   function isBilgi(is, kisi) { return M.is[is][kisi] || M.is[is].bilgi; }
 
+  function sesDugmeleri(p) {
+    var l = yap('div', 'sesler');
+    [['ses', 'sesAcik', 'sesKapali'], ['muzik', 'muzikAcik', 'muzikKapali']].forEach(function (s) {
+      var b = yap('button', 'kucuk'); b.type = 'button'; function koy() { b.textContent = M.dugme[YV.ses.acik(s[0]) ? s[1] : s[2]]; } koy();
+      b.onclick = function () { YV.ses.degistir(s[0]); koy(); }; l.appendChild(b);
+    });
+    p.appendChild(l);
+  }
+
   var panel = {
     baslik: function (yeni, kayittan) {
-      panelAc(function (p) {
-        p.appendChild(yap('h1', '', M.oyunAdi)); geciciMetin(p, M.gecici.giris);
-        var u = yap('ul'); M.baslik.kurallar.forEach(function (k) { u.appendChild(yap('li', '', k)); }); p.appendChild(u);
-        if (!kayittan) { dugme(p, M.baslik.basla, yeni); return; }
-        dugme(p, M.dugme.kayittan, kayittan);
-        var emin = false, b = dugme(p, M.dugme.yeniOyun, function () { if (emin) yeni(); else { emin = true; b.textContent = M.dugme.yeniOyunEmin; } }, 'ikinci');
-      });
+      function ac() {
+        panelAc(function (p) {
+          var u = yap('div', 'adi'); u.appendChild(yap('h1', '', M.oyunAdi)); p.appendChild(u);
+          if (YV.gezinti) { u.appendChild(yap('b', '', M.baslik.gezinti)); u.appendChild(yap('p', '', M.baslik.gezintiBilgi)); } else geciciMetin(u, M.gecici.giris);
+          if (!kayittan) dugme(p, M.baslik.basla, yeni);
+          else {
+            dugme(p, M.dugme.kayittan, kayittan);
+            var emin = false, b = dugme(p, M.dugme.yeniOyun, function () { if (emin) yeni(); else { emin = true; b.textContent = M.dugme.yeniOyunEmin; } }, 'ikinci');
+          }
+          dugme(p, M.baslik.nasil, nasil, 'ikinci'); sesDugmeleri(p);
+        }, 'acilis');
+      }
+      function nasil() {
+        panelAc(function (p) {
+          p.appendChild(yap('h1', '', M.baslik.nasil));
+          var u = yap('ul'); (YV.gezinti ? M.baslik.gezintiKurallar : M.baslik.kurallar).forEach(function (k) { u.appendChild(yap('li', '', k)); }); p.appendChild(u); dugme(p, M.baslik.geri, ac);
+        });
+      }
+      ac();
     },
     // Defter: kaynaklar, dün gece olanlar ve iş dağıtımı
     sabah: function (D, degisti, basla) {
@@ -137,7 +158,7 @@
       ciz(0);
     },
     ara: function (is, bitir) {
-      panelAc(function (p) { p.appendChild(yap('h1', '', M.panel.ara)); dugme(p, M.dugme.devam, is); if (bitir) dugme(p, M.dugme.gunuBitir, bitir, 'ikinci'); });
+      panelAc(function (p) { p.appendChild(yap('h1', '', M.panel.ara)); dugme(p, M.dugme.devam, is); if (bitir) dugme(p, M.dugme.gunuBitir, bitir, 'ikinci'); sesDugmeleri(p); });
     },
     canta: function (D, birak, kapat) {
       panelAc(function (p) {

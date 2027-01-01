@@ -98,6 +98,8 @@ YV.ayar = {
     jeneratorBozulma: 0.2             // bakılmayan jeneratör her gece bu olasılıkla bozulur
   },
 
+  sesDuzeyi: { ses: 0.85, muzik: 0.6 },   // çalma düzeyi, 0 ile 1 arası
+
   kamyon: {
     hiz: 205, donus: 2.5, yaricap: 19,
     zemin: { asfalt: 1, toprak: 0.85, kaldirim: 0.9, beton: 0.9, diger: 0.5 },

@@ -88,5 +88,12 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
 #panel .ufak{font-size:15px;opacity:.8;margin:0 0 10px}
 .seviye{display:flex;align-items:center;gap:12px;margin-top:18px;padding:10px 12px;border-radius:12px;background:#e2d0a0}.seviye .portre{width:52px;height:52px;border-radius:10px}.seviye div{flex:1}.seviye .cubuk{margin:5px 0 3px;height:10px}.seviye .cubuk i{background:#d08a2a}.seviye b{font-size:18px}.seviye span{font-size:14px;color:#6a6146}
 .buyukHarita{display:block;width:100%;border-radius:10px;touch-action:pan-y}
+#perde:has(.acilis){background:linear-gradient(rgba(20,28,38,.35),transparent 34%,transparent 52%,rgba(18,20,18,.82) 84%);padding:calc(var(--ust) + 34px) 26px calc(var(--alt) + 32px)}
+#panel.acilis{--zemin:transparent;background:none;padding:0;height:100%;border-radius:0;display:flex;flex-direction:column}
+.acilis .adi{margin-bottom:auto;text-align:center;text-shadow:0 2px 14px rgba(20,24,32,.6)}
+#panel.acilis h1{font-size:clamp(48px,17vw,76px);letter-spacing:-.02em;margin:0 0 8px;color:#fff3d2}
+.acilis .adi b{font-size:24px;color:#ffd98a}#panel.acilis .adi p{font-size:17px;max-width:290px;margin:4px auto 0}
+.acilis .ana{flex:none;margin-top:10px!important}.acilis .ana.ikinci{background:rgba(38,46,42,.86);min-height:50px;font-size:18px}
+.sesler{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;flex:none}.sesler .kucuk{min-height:48px}.acilis .sesler .kucuk{background:rgba(38,46,42,.86)}
 #surum{position:absolute;right:10px;bottom:calc(var(--alt) + 6px);font-size:12px;color:rgba(244,234,208,.8);text-shadow:0 1px 2px #000;pointer-events:none}
 #hata{position:absolute;left:10px;right:10px;top:45%;background:var(--kiremit);color:#fff;padding:12px;border-radius:8px;font-size:15px;-webkit-user-select:text;user-select:text}

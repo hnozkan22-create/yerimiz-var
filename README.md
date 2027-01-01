@@ -2,7 +2,7 @@
 
 Yukarıdan görünen, iki boyutlu, açık dünya bir hayatta kalma oyunu. Telefonun tarayıcısında, dik ekranda oynanır.
 
-Şu an: **4. aşama** (sürüm 0.4.0)
+Şu an: **5. aşama** (sürüm 0.5.0)
 
 ## Dosyalar
 
@@ -19,7 +19,12 @@ Yukarıdan görünen, iki boyutlu, açık dünya bir hayatta kalma oyunu. Telefo
 | `js/kamyon.js` | Kamyon |
 | `js/suru.js` | Koyun sürüsü |
 | `js/kayit.js` | Oyunun telefonda saklanması |
+| `js/ses.js` | Bütün sesler ve müzik (kodla üretilir) |
+| `js/efekt.js` | Işık, hava, toz, kuşlar, açılış resmi |
 | `js/kontrol.js` | Joystick ve düğmeler |
 | `js/arayuz.js` | Ekran yazıları ve paneller |
 | `js/cizim.js` | Kamera, karanlık, ses halkaları |
 | `js/oyun.js` | Oyunun akışı ve kuralları |
+| `gezinti.html` | Onların olmadığı gezinti sürümü; kaydı ayrıdır. `araclar/yap.py` üretir |
+| `indir/yerimiz-var.apk` | Android uygulaması |
+| `android/` | Android uygulamasının kaynağı ve derleme betiği |

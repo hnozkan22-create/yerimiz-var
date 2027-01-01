@@ -1,6 +1,6 @@
 // EKRANA ÇİZME: kamera, harita parçaları, karanlık, ses halkaları, yön okları.
 (function () {
-  var K = YV.ayar.kare, H = YV.harita, G = YV.gorsel, T = document.getElementById('tuval'), c = T.getContext('2d', { alpha: false });
+  var K = YV.ayar.kare, H = YV.harita, G = YV.gorsel, EF = YV.efekt, T = document.getElementById('tuval'), c = T.getContext('2d', { alpha: false });
   var PARCA = 8, parcalar = new Map(), olcek = 1, dpr = 1, gw = 1, gh = 1, kam = { x: 0, y: 0 }, catilar = new Map(), ileri = { x: 0, y: 0 };
   var agaclar = H.nesneler.filter(function (n) { return n.tip === 'agac'; });
 
@@ -57,6 +57,8 @@
 
   function ciz(D, dt) {
     var o = D.oyuncu, i, p;
+    if (D.mod === 'baslik') { EF.acilis(c, T.width, T.height); return; }
+    D.hava = EF.hava(D.gun);
     // Kamera: oyuncu biraz yukarıda dursun, düğmelerin altında kalmasın.
     // Kamyonda kamera gidilen yöne kayar ki önünü gör.
     var k2 = D.kamyon, hizli = k2.binili ? k2.hiz / YV.ayar.kamyon.hiz : 0;
@@ -74,6 +76,8 @@
     c.setTransform(olcek, 0, 0, olcek, -kx, -ky);
     function gorunur(n, pay) { return n.x > cam.x - pay && n.y > cam.y - pay && n.x < cam.x + gw + pay && n.y < cam.y + gh + pay; }
 
+    EF.guncelle(D, D.mod === 'oyun' ? dt : 0, cam, gw, gh); EF.yer(c, D, cam, gw, gh);
+    var yakinAgac = agaclar.filter(function (a) { return gorunur({ x: a.x * K + 16, y: a.y * K + 14 }, 50); });
     D.esyalar.forEach(function (e) {
       if (e.alindi || !gorunur(e, 20)) return;
       if (e === D.yakin) { c.strokeStyle = '#fff3c4'; c.lineWidth = 2; c.beginPath(); c.arc(e.x, e.y, 14 + Math.sin(D.zaman * 5), 0, 7); c.stroke(); }
@@ -84,6 +88,7 @@
     // Kişiler: aşağıdaki öndedir, üstte çizilir.
     var kisiler = D.onlar.concat(D.kamyon.binili ? [] : D.yoldaslar.concat(o), D.evdekiler, D.karsi || [], D.suru, D.kamyon).filter(function (n) { return gorunur(n, 70); });
     kisiler.sort(function (a, b) { return a.y - b.y; });
+    EF.golgeler(c, D, kisiler, yakinAgac);
     kisiler.forEach(function (n) { if (n.kamyon) G.kamyon(c, n, YV.kamyon.kasaYer(D) / YV.ayar.kamyon.kasa, D.karanlik); else if (n.koyun) G.koyun(c, n); else if (n === o) G.kisi(c, o, 'gokce', D.zaman); else if (n.kisi) G.kisi(c, n, n.kisi, D.zaman); else G.onlardanBiri(c, n, D.zaman); });
 
     if (D.karsi) G.sozBalonu(c, D.karsi.x, D.karsi.y - 48);
@@ -100,12 +105,13 @@
       var r = catiResmi(m); c.globalAlpha = m.saydam; c.drawImage(r, (m.x - 1) * K, (m.y - 1) * K, (m.w + 2) * K, (m.h + 2) * K); c.globalAlpha = 1;
     });
 
-    for (i = 0; i < agaclar.length; i++) {
-      p = agaclar[i]; var ax = p.x * K + 16, ay = p.y * K + 14;
-      if (!gorunur({ x: ax, y: ay }, 40)) continue;
+    for (i = 0; i < yakinAgac.length; i++) {
+      p = yakinAgac[i]; var ax = p.x * K + 16, ay = p.y * K + 14;
       c.globalAlpha = Math.hypot(ax - o.x, ay - o.y) < 40 ? 0.45 : 1; G.agacTepe(c, p);
     }
     c.globalAlpha = 1;
+
+    EF.ust(c, D, cam, gw, gh);
 
     // Yavaş geçen bulut gölgeleri
     if (D.karanlik < 0.9) {
@@ -115,6 +121,8 @@
         c.drawImage(bulut, x * bb + bx, y * bb + by, bb, bb);
       c.globalAlpha = 1;
     }
+
+    c.setTransform(1, 0, 0, 1, 0, 0); EF.gok(c, D, T.width, T.height, cam, olcek); c.setTransform(olcek, 0, 0, olcek, -kx, -ky);
 
     // Akşam
     var k = D.karanlik;
@@ -132,6 +140,7 @@
         r.addColorStop(0, 'rgba(255,190,95,' + 0.6 * k + ')'); r.addColorStop(1, 'rgba(255,160,60,0)');
         c.fillStyle = r; c.fillRect(q.x - 70, q.y - 70, 140, 140);
       });
+      EF.isiklar(c, D);
       c.globalCompositeOperation = 'source-over';
     }
 
