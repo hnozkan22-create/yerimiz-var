@@ -105,12 +105,13 @@
         panelAc(function (p) {
           var u = yap('div', 'adi'); u.appendChild(yap('h1', '', M.oyunAdi)); p.appendChild(u);
           if (YV.gezinti) { u.appendChild(yap('b', '', M.baslik.gezinti)); u.appendChild(yap('p', '', M.baslik.gezintiBilgi)); } else geciciMetin(u, M.gecici.giris);
+          var yan = yap('div', 'sesler');
           if (!kayittan) dugme(p, M.baslik.basla, yeni);
           else {
             dugme(p, M.dugme.kayittan, kayittan);
-            var emin = false, b = dugme(p, M.dugme.yeniOyun, function () { if (emin) yeni(); else { emin = true; b.textContent = M.dugme.yeniOyunEmin; } }, 'ikinci');
+            var emin = false, b = dugme(yan, M.dugme.yeniOyun, function () { if (emin) yeni(); else { emin = true; b.textContent = M.dugme.yeniOyunEmin; } }, 'ikinci');
           }
-          dugme(p, M.baslik.nasil, nasil, 'ikinci'); sesDugmeleri(p);
+          p.appendChild(yan); dugme(yan, M.baslik.nasil, nasil, 'ikinci'); sesDugmeleri(p);
         }, 'acilis');
       }
       function nasil() {
