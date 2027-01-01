@@ -74,5 +74,13 @@ button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
 .isler button{display:block;text-align:left;min-height:52px;padding:9px 13px;border-radius:10px;background:#dccb9c;touch-action:pan-y}
 .isler b{font-size:17px}.isler span,.isler small{display:block;font-size:14px;line-height:1.3}.isler small{color:#a5432f}
 .isler .secili{background:#2f4a3c;color:#f4ead0}.isler .secili span{color:#cfd3b5}.isler button:disabled{opacity:.42}
+#panel.kapi{--zemin:#1f2738;background:#1f2738}
+.sahne{height:150px;object-fit:cover;object-position:50% 45%;display:block;width:calc(100% + 44px);margin:-24px -22px 18px;border-radius:14px 14px 0 0}
+.kapi .soz{background:#f4ead0;color:#2b2a22;border-radius:4px 14px 14px 14px;padding:11px 14px;font-size:18px!important;line-height:1.35!important}
+.kapi .sor{text-align:right;color:#d9c48c}.kapi .yan{color:#b9bfcd;font-size:16px!important}
+.sorular{display:flex;flex-wrap:wrap;gap:6px}.sorular button{min-height:46px;border-radius:10px;background:#323d55;font-size:15px;padding:0 10px;touch-action:pan-y}
+.karar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;bottom:0;margin-top:16px;background:var(--zemin);box-shadow:0 0 0 12px var(--zemin),0 20px 0 12px var(--zemin)}
+.karar .ana{margin:0!important;background:#e6d5a8;color:#2b2a22;font-size:18px;min-height:52px}.karar .ana:nth-child(3){grid-column:1/3}
+.ana small{display:block;font-size:14px;font-weight:400;opacity:.85}.ana:disabled{opacity:.45}.ana{touch-action:pan-y}
 #surum{position:absolute;right:10px;bottom:calc(var(--alt) + 6px);font-size:12px;color:rgba(244,234,208,.8);text-shadow:0 1px 2px #000;pointer-events:none}
 #hata{position:absolute;left:10px;right:10px;top:45%;background:var(--kiremit);color:#fff;padding:12px;border-radius:8px;font-size:15px;-webkit-user-select:text;user-select:text}

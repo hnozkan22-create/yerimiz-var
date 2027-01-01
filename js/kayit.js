@@ -5,7 +5,7 @@
   function paketle(D) {
     var o = D.oyuncu, s = D.saat;
     return {
-      bicim: BICIM, mod: D.mod === 'sabah' || D.mod === 'aksam' ? D.mod : 'oyun', gun: D.gun, sure: D.sure, kilitAcik: D.kilitAcik, ekip: D.ekip,
+      bicim: BICIM, mod: D.mod === 'sabah' || D.mod === 'aksam' || D.mod === 'kapi' ? D.mod : 'oyun', gun: D.gun, sure: D.sure, kilitAcik: D.kilitAcik, ekip: D.ekip,
       oyuncu: { x: o.x, y: o.y, aci: o.aci, nefes: o.nefes },
       onlar: D.onlar.map(function (n) { return [Math.round(n.x), Math.round(n.y), +n.aci.toFixed(2)]; }),
       esyalar: D.esyalar.map(function (e) { return { tip: e.tip, x: e.x, y: e.y, rx: e.rx, ry: e.ry, alindi: e.alindi, yer: e.yer }; }),
@@ -20,7 +20,7 @@
 
   // Kayıttaki her şeyi yokla, sonra oyuna koy. Yarım yükleme olmaz.
   function ac(D, k) {
-    sart(k && k.bicim === BICIM && ['oyun', 'sabah', 'aksam'].indexOf(k.mod) >= 0);
+    sart(k && k.bicim === BICIM && ['oyun', 'sabah', 'aksam', 'kapi'].indexOf(k.mod) >= 0);
     sayi(k.gun, 1, 1e5); sayi(k.sure, 0, 1e6);
     yerinde(k.oyuncu.x, k.oyuncu.y); sayi(k.oyuncu.aci, -1e6, 1e6); sayi(k.oyuncu.nefes, 0, 1e3);
     sart(Array.isArray(k.onlar) && k.onlar.length === H.onlar.length && Array.isArray(k.esyalar) && Array.isArray(k.canta));
@@ -30,7 +30,11 @@
     sayi(k.saat.x, 0, 1e5); sayi(k.saat.y, 0, 1e5); sayi(k.saat.kalan, -100, 1e4);
     var E = k.ekip; sayi(E.moral, 0, 100); sart(Array.isArray(E.notlar) && Array.isArray(E.aksam));
     Object.keys(A.ekip.baslangic).forEach(function (t) { sayi(E.kaynak[t], 0, 1e6); });
-    EK.KISILER.forEach(function (ad) { var d = E.kisiler[ad]; sart(d && EK.ISLER.indexOf(d.is) >= 0); sayi(d.yarali, 0, 99); });
+    if (!E.liste) { E.liste = EK.KISILER.slice(); E.gelen = {}; E.kapi = null; E.sonKapi = 0; } // 0.2.0 kayıtları
+    sart(Array.isArray(E.liste) && E.gelen && typeof E.gelen === 'object'); sayi(E.sonKapi, 0, 1e5);
+    Object.keys(E.gelen).forEach(function (ad) { sart(A.kapi.gelenler[ad] && E.gelen[ad].durum); if (E.gelen[ad].durum === 'haritada') sart(H.karsilasma[E.gelen[ad].yer]); });
+    if (k.mod === 'kapi') sart(E.kapi && A.kapi.gelenler[E.kapi.kim]);
+    E.liste.forEach(function (ad) { sart(YV.metin.kisi[ad]); var d = E.kisiler[ad]; sart(d && EK.ISLER.indexOf(d.is) >= 0); sayi(d.yarali, 0, 99); });
 
     var onlar = YV.onlar.kur();
     onlar.forEach(function (n, i) { n.x = k.onlar[i][0]; n.y = k.onlar[i][1]; n.aci = k.onlar[i][2]; });

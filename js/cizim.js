@@ -76,9 +76,11 @@
     });
     if (D.saat.yerde) G.saat(c, D.saat.x, D.saat.y, D.saat.caliyor ? D.zaman : 0);
     // Kişiler: aşağıdaki öndedir, üstte çizilir.
-    var kisiler = D.onlar.concat(D.yoldaslar, D.evdekiler, [o]).filter(function (n) { return gorunur(n, 40); });
+    var kisiler = D.onlar.concat(D.yoldaslar, D.evdekiler, D.karsi || [], [o]).filter(function (n) { return gorunur(n, 40); });
     kisiler.sort(function (a, b) { return a.y - b.y; });
     kisiler.forEach(function (n) { if (n === o) G.kisi(c, o, 'gokce', D.zaman); else if (n.kisi) G.kisi(c, n, n.kisi, D.zaman); else G.onlardanBiri(c, n, D.zaman); });
+
+    if (D.karsi) G.sozBalonu(c, D.karsi.x, D.karsi.y - 48);
 
     // Kilitli deponun çatısı ve kapısı
     if (!D.kilitAcik && gorunur(H.kilit, 260)) G.kilitliDepo(c);
@@ -146,7 +148,7 @@
   }
 
   function yonOklari(D, cam) {
-    if (D.mod === 'baslik' || D.mod === 'sabah' || D.mod === 'aksam') return;
+    if (D.mod === 'baslik' || D.mod === 'sabah' || D.mod === 'aksam' || D.mod === 'kapi') return;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     var w = innerWidth, h = innerHeight, oran = olcek / dpr, konan = [];
     function ok(hedef, yazi) {

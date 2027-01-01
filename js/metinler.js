@@ -18,7 +18,29 @@ YV.metin = {
       duru: ['Elini yıkadın mı?', 'Ağrı kesici görürsen al.'],
       ezgi: ['Un bulursan ekmek var.', 'Tencere boş durmasın.'],
       kaan: ['Kapıdayım.', 'Geç kalma.'],
-      ayca: ['Pil bitmek üzere.', 'Haritada bir yer buldum gibi.']
+      ayca: ['Pil bitmek üzere.', 'Haritada bir yer buldum gibi.'],
+      nuri: ['Toprak iyi burada.'], selin: ['Söküğün varsa getir.'], cemal: ['Tulumbanın contası eskimiş.'], hatice: ['Ocağı ben yaktım.'],
+      orhan: ['Yük taşımaya alışığım.'], melek: ['Ateşin yok, iyi.'], tarik: ['Kabloları topladım.'], ismet: ['Ayağım daha iyi.']
+    },
+    // Kapıya gelenler. Kişiler de sözler de GEÇİCİ.
+    kapi: {
+      calindi: 'Kapı çalındı.',
+      kaanSupheli: 'Kaan: Gözü hep arkamızda, hoşuma gitmedi.',
+      kaanRahat: 'Kaan: Yorgun birine benziyor, o kadar.',
+      sorular: { nereden: 'Nereden geliyorsun?', is: 'Ne iş yaparsın?', yalniz: 'Yalnız mısın?' },
+      nuri: { ilk: 'İyi akşamlar. Bir gece kalsam olur mu?', nereden: 'Köy tarafından. Üç gündür yoldayım.', is: 'Bahçıvandım. Toprağı bilirim.', yalniz: 'Yalnızım, evet.' },
+      selin: { ilk: 'Işığı gördüm. Girebilir miyim?', nereden: 'Çevre yolundan yürüdüm.', is: 'Terziyim. Dikiş makinem de vardı.', yalniz: 'Buraya kadar tek geldim.' },
+      cemal: { ilk: 'Kusura bakmayın, geç oldu.', nereden: 'Sanayiden. Dükkânda kalıyordum.', is: 'Su tesisatçısıyım.', yalniz: 'Çırağım vardı, o başka yere gitti.' },
+      hatice: { ilk: 'Yemek kokusu buraya kadar geliyor.', nereden: 'Mahalleden. Evde bir şey kalmadı.', is: 'Okulun yemekhanesindeydim.', yalniz: 'Kimse yok yanımda.' },
+      orhan: { ilk: 'Kamyonum yolda kaldı. Yeriniz var mı?', nereden: 'Uzun yoldan. Saymadım.', is: 'Kamyoncuyum. Yük taşırım.', yalniz: 'Hep yalnız giderim.' },
+      melek: { ilk: 'Hasta var mı içeride? Bakabilirim.', nereden: 'Hastaneden çıktım, dönemedim.', is: 'Hemşireyim.', yalniz: 'Ekipten bir ben kaldım.' },
+      tarik: { ilk: 'Selam. Bir köşe yeter bana.', nereden: 'Şuradan, buradan.', is: 'Elektrikçiyim sayılır.', yalniz: 'Yalnızım. Neden sordun?' },
+      ismet: { ilk: 'Ayağımı burktum. Biraz otursam yeter.', nereden: 'Tarladan düştüm yola.', is: 'Bekçiydim. Gece uyumam.', yalniz: 'Bir başımayım.' }
+    },
+    disarida: {
+      iyi: 'Ben bir yer buldum, iyiyim. Al, bu bende fazla.',
+      ariyor: 'Yine karşılaştık. Hâlâ yer arıyorum.',
+      onlarda: 'Bu kıyafeti tanıyorsun.'
     }
   },
 
@@ -38,6 +60,7 @@ YV.metin = {
     sure: '{n} sn', canta: 'Çanta {n}/{k}', ara: 'Ara ver',
     devam: 'Devam et', birak: 'Bırak', yeniden: 'Sabaha dön', gunBasla: 'Güne başla', isSec: 'İşi seç',
     kapiAc: 'Kapıyı aç', kilitli: 'Kilitli', konus: '{ad} ile konuş', gunuBitir: 'Günü bitir',
+    yerVar: 'Yerimiz var', yerYok: 'Yerimiz yok', yemekVer: 'Yemek ver, gönder', yemekVerBilgi: '{n} yemek gider', hoscakal: 'Yoluna devam et',
     kayittan: 'Devam et', yeniOyun: 'Yeni oyun', yeniOyunEmin: 'Kayıt silinsin, baştan başla'
   },
 
@@ -52,19 +75,21 @@ YV.metin = {
     duru: { ad: 'Duru', is: 'doktor adayı' },
     ezgi: { ad: 'Ezgi', is: 'pastacı' },
     kaan: { ad: 'Kaan', is: 'eski jandarma' },
-    ayca: { ad: 'Ayça', is: 'teknolojiden anlar' }
+    ayca: { ad: 'Ayça', is: 'teknolojiden anlar' },
+    nuri: { ad: 'Nuri', is: 'bahçıvan' }, selin: { ad: 'Selin', is: 'terzi' }, cemal: { ad: 'Cemal', is: 'tesisatçı' }, hatice: { ad: 'Hatice', is: 'aşçı' },
+    orhan: { ad: 'Orhan', is: 'kamyoncu' }, melek: { ad: 'Melek', is: 'hemşire' }, tarik: { ad: 'Tarık', is: 'elektrikçi' }, ismet: { ad: 'İsmet', is: 'bekçi' }
   },
   is: {
-    ikmal: { ad: 'Gökçe\'yle gider', bilgi: 'Çanta büyür, adım sesi biraz artar.', yagiz: 'Kilitli kapıyı açar. Çanta büyür.', bengu: 'Çantayı en çok o büyütür.' },
-    mutfak: { ad: 'Mutfak', bilgi: 'Yemek biraz daha çok kişiye yeter.', ezgi: 'Aynı malzemeden çok daha fazla yemek çıkarır.' },
-    su: { ad: 'Su taşır', bilgi: 'Tulumbadan 8 su getirir.' },
-    bahce: { ad: 'Bahçe', bilgi: '2 yemek getirir.' },
+    ikmal: { ad: 'Gökçe\'yle gider', bilgi: 'Çanta büyür, adım sesi biraz artar.', yagiz: 'Kilitli kapıyı açar. Çanta büyür.', bengu: 'Çantayı çok büyütür.', orhan: 'Çantayı çok büyütür.' },
+    mutfak: { ad: 'Mutfak', bilgi: 'Yemek biraz daha çok kişiye yeter.', ezgi: 'Aynı malzemeden çok daha fazla yemek çıkarır.', hatice: 'Aynı malzemeden çok daha fazla yemek çıkarır.' },
+    su: { ad: 'Su taşır', bilgi: 'Tulumbadan 8 su getirir.', cemal: '12 su getirir.' },
+    bahce: { ad: 'Bahçe', bilgi: '2 yemek getirir.', nuri: '4 yemek getirir.' },
     hayvan: { ad: 'Ahır', bilgi: '2 yemek getirir.', alaz: '3 yemek getirir.' },
-    jenerator: { ad: 'Jeneratör', bilgi: 'Bozulmasını önler, tamir edemez.', alaz: 'Bozuksa onarır, değilse bozulmasını önler.' },
-    nobet: { ad: 'Nöbet', bilgi: 'Nöbetsiz gecede moral düşer.', kaan: 'O kapıdayken herkes daha rahat uyur.' },
-    revir: { ad: 'Revir', bilgi: 'Yaralı biraz daha çabuk iyileşir.', duru: 'Bir ilaçla yaralıyı ertesi güne iyileştirir.' },
+    jenerator: { ad: 'Jeneratör', bilgi: 'Bozulmasını önler, tamir edemez.', alaz: 'Bozuksa onarır, değilse bozulmasını önler.', tarik: 'Bozuksa onarır, değilse bozulmasını önler.' },
+    nobet: { ad: 'Nöbet', bilgi: 'Nöbetsiz gecede moral düşer.', kaan: 'O kapıdayken herkes daha rahat uyur.', ismet: 'O kapıdayken herkes daha rahat uyur.' },
+    revir: { ad: 'Revir', bilgi: 'Yaralı biraz daha çabuk iyileşir.', duru: 'Bir ilaçla yaralıyı ertesi güne iyileştirir.', melek: 'Bir ilaçla yaralıyı ertesi güne iyileştirir.' },
     harita: { ad: 'Harita', bilgi: 'Bir pil harcar, yarın için yeni bir yer bulur.' },
-    dinlen: { ad: 'Dinlenir', bilgi: 'Moral biraz artar.' }
+    dinlen: { ad: 'Dinlenir', bilgi: 'Moral biraz artar.', selin: 'Sökükleri diker, moral daha çok artar.' }
   },
   ekip: {
     yarali: 'Yaralı, {n} gün', onunYerine: 'Şimdi: {ad}',
@@ -73,9 +98,14 @@ YV.metin = {
       jenTamir: '{ad} jeneratörü onardı.', jenOlmadi: '{ad} jeneratörü onaramadı.', jenBakim: '{ad} jeneratöre baktı.',
       harita: '{ad} haritada yeni bir yer buldu.', haritaPil: 'Pil yok, {ad} haritaya bakamadı.'
     },
+    kapi: {
+      al: '{ad} içeri girdi.', gonder: '{ad} gitti.', yemek: '{ad} yola çıktı. Yanına {n} yemek verildi.',
+      getirdi: '{ad} yanında {n} {ne} getirmiş.', gitti: '{ad} gece gitmiş.', gittiYemek: '{ad} gece gitmiş. Kilerden {n} yemek eksik.'
+    },
     gece: {
+      duyulmadi: 'Gece kapı çalınmış olabilir. Sabah eşikte ayak izi vardı.',
       porsiyon: { yok: 'Aç yatıldı.', yarim: 'Yarım porsiyon yendi.', tam: 'Herkes yemeğini yedi.', bol: 'Sofra doluydu.' },
-      susuz: 'Su yetmedi.', yakitYok: 'Yakıt yok, gece karanlık geçti.', jenBozuk: 'Jeneratör bozuk, gece karanlık geçti.',
+      susuz: 'Su yetmedi.', kalabalik: 'Ev kalabalık, herkes rahat uyuyamadı.', yakitYok: 'Yakıt yok, gece karanlık geçti.', jenBozuk: 'Jeneratör bozuk, gece karanlık geçti.',
       jenBozuldu: 'Gece jeneratör bozuldu.', nobetYok: 'Nöbet tutan olmadı, kimse iyi uyuyamadı.', iyilesti: '{ad} iyileşti.',
       moralArtti: 'Moral {n} arttı.', moralDustu: 'Moral {n} düştü.', moralAyni: 'Moral aynı kaldı.'
     }
@@ -114,7 +144,7 @@ YV.metin = {
 
   panel: {
     canta: 'Çanta', depo: 'Depo', bos: 'Boş',
-    ara: 'Ara verildi',
+    ara: 'Ara verildi', gece: '{n}. gün, gece', soruHakki: '{n} soru sorabilirsin',
     yakalandi: 'Yakalandın',
     yakalandiBilgi: 'Bu sabaha dönersin. Bugün olanlar geri alınır.',
     sabah: '{n}. gün, sabah', dunGece: 'Dün gece', isler: 'Bugünün işleri', jenBozuk: 'Jeneratör bozuk.',

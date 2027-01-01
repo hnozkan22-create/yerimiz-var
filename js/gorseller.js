@@ -348,7 +348,16 @@
     duru: { ust: '#f0eee2', ten: '#f0c8a4', sac: '#2b2023', pantolon: '#4f7f83', sacTip: 'uzun' },
     ezgi: { ust: '#c65b6a', onluk: '#f5ecd6', ten: '#f0c09a', sac: '#b06a35', pantolon: '#5a4a58', sacTip: 'topuz' },
     kaan: { ust: '#6d7247', ten: '#d3a079', sac: '#8d8a82', pantolon: '#4c4d36', sacTip: 'kisa', biyik: '#8d8a82', sapka: '#565b38' },
-    ayca: { ust: '#7a5d9c', ten: '#e9b78d', sac: '#1f1b25', pantolon: '#353846', sacTip: 'uzun', gozluk: true }
+    ayca: { ust: '#7a5d9c', ten: '#e9b78d', sac: '#1f1b25', pantolon: '#353846', sacTip: 'uzun', gozluk: true },
+    // kapıya gelenler
+    nuri: { ust: '#8a6b4a', yelek: '#5b5340', ten: '#cf9a70', sac: '#c9c5ba', pantolon: '#5a5140', sacTip: 'kisa', biyik: '#c9c5ba', sapka: '#8d7b55' },
+    selin: { ust: '#3f8a86', ten: '#f0c5a0', sac: '#6b3420', pantolon: '#6e5566', sacTip: 'uzun' },
+    cemal: { ust: '#3d5f93', ten: '#d8a27a', sac: '#2a211c', pantolon: '#3d5f93', sacTip: 'kisa', biyik: '#2a211c' },
+    hatice: { ust: '#a9637d', onluk: '#e9dfc4', ten: '#e6b48c', sac: '#7c766e', pantolon: '#5c4a50', sacTip: 'topuz' },
+    orhan: { ust: '#a8442f', ten: '#d49c72', sac: '#33261e', pantolon: '#3b4556', sacTip: 'kisa', sakal: '#33261e', sapka: '#2e4a45' },
+    melek: { ust: '#7fb6b2', ten: '#eec19b', sac: '#3a2a22', pantolon: '#7fb6b2', sacTip: 'kuyruk' },
+    tarik: { ust: '#3a3b40', ten: '#dcab83', sac: '#4a3526', pantolon: '#4a4a44', sacTip: 'kisa', canta: true },
+    ismet: { ust: '#5d6a78', ten: '#cf9d77', sac: '#9b968c', pantolon: '#3c4148', sacTip: 'kisa', gozluk: true, biyik: '#9b968c' }
   };
   var USTLER = ['#77827b', '#85706a', '#6d7688', '#8a8163', '#617466', '#7d6a7c'], SACLAR = ['#45413b', '#736b5f', '#8f8b80', '#55473c'], PANT = ['#4b4c4a', '#55504a', '#434a50'], TIP = ['kisa', 'uzun', 'kisa', 'kuyruk'];
   var onlarGorunum = [];
@@ -358,13 +367,40 @@
     zemin: zeminCiz, nesne: nesne, agacTepe: agacTepe, marketCati: marketCati, kilitliDepo: kilitliDepo, esya: esyaCiz, saat: calarSaat,
     kisi: function (c, o, ad, zaman) { kisiCiz(c, o.x, o.y, o.aci, o.adim, o.yuruyor, GORUNUM[ad], Math.sin(zaman * 2.2 + o.adim) * 0.5 + 0.5); },
     onlardanBiri: function (c, o, zaman) {
-      var g = onlarGorunum[o.gorunum % 20], sal = o.yuruyor ? 0 : Math.sin(zaman * 1.1 + o.gorunum) * 1.2; // dururken hafif sallanır
+      var g = onlarGorunum[o.gorunum % 20];
+      if (o.kim) g = o.gorunus || (o.gorunus = Object.assign({}, GORUNUM[o.kim], { onlar: true, ten: '#aeb298', egik: 2 })); // tanıdık biri
+      var sal = o.yuruyor ? 0 : Math.sin(zaman * 1.1 + o.gorunum) * 1.2; // dururken hafif sallanır
       g.uzat = o.yuruyor ? 1 : 0;
       kisiCiz(c, o.x + sal, o.y, o.aci, o.adim, o.yuruyor, g, 0);
       if (o.isaret > 0) { // bir şey duydu
         c.globalAlpha = Math.min(1, o.isaret * 2); c.strokeStyle = '#f4ead0'; c.lineWidth = 2; c.beginPath();
         c.arc(o.x, o.y - 30, 5, 3.6, 5.8); c.moveTo(o.x + 9, o.y - 34); c.arc(o.x, o.y - 30, 10, 5.8, 3.6, true); c.stroke(); c.globalAlpha = 1;
       }
+    },
+    sozBalonu: function (c, x, y) {
+      c.fillStyle = '#f4ead0'; kutuDoldur(c, x - 13, y - 9, 26, 16, 8); c.beginPath(); c.moveTo(x - 4, y + 6); c.lineTo(x, y + 12); c.lineTo(x + 4, y + 6); c.fill();
+      c.fillStyle = '#3a342a'; [-6, 0, 6].forEach(function (a) { daire(c, x + a, y - 1, 1.8); });
+    },
+    // Kapıdaki kişinin resmi: gece tel kapının önünde, gündüz yol kenarında
+    kapiSahne: function (c, w, h, ad, vakit) {
+      var gece = vakit === 'gece', i, g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, gece ? '#141b31' : '#9fc0c4'); g.addColorStop(0.62, gece ? '#2c3552' : '#e9dcae'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      if (gece) { for (i = 0; i < 40; i++) { c.fillStyle = 'rgba(244,234,208,' + (0.2 + rast(i, 1, 1) * 0.6) + ')'; daire(c, rast(i, 2, 1) * w, rast(i, 3, 1) * h * 0.45, 1 + rast(i, 4, 1) * 1.6); } c.fillStyle = '#e9e0c2'; daire(c, w * 0.82, 62, 24); c.fillStyle = '#1a2239'; daire(c, w * 0.835, 54, 21); }
+      c.fillStyle = gece ? '#1a2435' : '#7d9460'; for (i = 0; i < 15; i++) { var r = 34 + rast(i, 5, 2) * 40; daire(c, i * 54, h * 0.62 - r * 0.2, r); }
+      c.fillStyle = gece ? '#3a3f3c' : '#8c9a58'; c.fillRect(0, h * 0.62, w, h);
+      c.fillStyle = gece ? '#575045' : '#b59a6c'; c.beginPath(); c.moveTo(w * 0.42, h * 0.62); c.lineTo(w * 0.58, h * 0.62); c.lineTo(w * 0.86, h); c.lineTo(w * 0.14, h); c.fill();
+      if (gece) { // lambanın ışığı
+        var l = c.createRadialGradient(w / 2, h * 0.5, 10, w / 2, h * 0.55, w * 0.42); l.addColorStop(0, 'rgba(255,196,104,.62)'); l.addColorStop(1, 'rgba(255,170,70,0)'); c.fillStyle = l; c.fillRect(0, 0, w, h);
+      }
+      c.save(); c.translate(w / 2, h * 0.9); c.scale(6.6, 6.6); kisiCiz(c, 0, -9, Math.PI / 2, 0, false, GORUNUM[ad], 0); c.restore();
+      if (!gece) return;
+      // aralık duran tel kapı
+      [0, w * 0.68].forEach(function (x, n) {
+        var b = w * 0.32; c.strokeStyle = 'rgba(190,196,186,.38)'; c.lineWidth = 2; c.beginPath();
+        for (i = -h; i < b; i += 26) { c.moveTo(x + Math.max(0, i), 70 + Math.max(0, -i)); c.lineTo(x + Math.min(b, i + h), 70 + Math.min(h, b - i)); c.moveTo(x + Math.min(b, i + h), 70 + Math.max(0, i + h - b)); c.lineTo(x + Math.max(0, i), 70 + Math.min(h, h + i)); }
+        c.stroke(); c.fillStyle = '#4f5d4c'; c.fillRect(x, 62, b, 12); c.fillRect(x, h - 40, b, 12); c.fillRect(n ? x : x + b - 14, 50, 14, h);
+        c.fillStyle = '#d8a032'; c.fillRect(n ? x : x + b - 14, 50, 14, 20);
+      });
     },
     portre: function (c, ad, boy) {
       c.fillStyle = '#a9b58a'; c.fillRect(0, 0, boy, boy); c.fillStyle = '#93a274'; daire(c, boy / 2, boy, boy * 0.5);

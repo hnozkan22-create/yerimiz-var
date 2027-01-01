@@ -35,7 +35,13 @@
   }
 
   // ---------- Paneller ----------
+  // Pencereyi açan dokunuş, parmağın altına gelen düğmeye basmış sayılmasın:
+  // düğmeler yalnız pencere açıldıktan sonra başlayan dokunuşla çalışır.
+  var dokunuldu = false;
+  el('panel').addEventListener('pointerdown', function () { dokunuldu = true; }, true);
+  el('panel').addEventListener('click', function (e) { if (!dokunuldu && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
   function panelAc(doldur, sinifAdi, kaydirma) {
+    dokunuldu = false;
     var p = el('panel'); p.textContent = ''; p.className = sinifAdi || ''; doldur(p); el('perde').hidden = false; p.scrollTop = kaydirma || 0;
   }
   function panelKapat() { el('perde').hidden = true; }
@@ -48,13 +54,13 @@
   function kaynaklar(p, E) {
     var l = yap('div', 'depoListe');
     Object.keys(M.kaynak).forEach(function (t) {
-      var az = (t === 'su' && E.kaynak.su < EK.kisiSayisi()) || (t === 'yemek' && E.kaynak.yemek < EK.yemekGerek(E, 'tam')) || (t === 'yakit' && !E.kaynak.yakit);
+      var az = (t === 'su' && E.kaynak.su < EK.kisiSayisi(E)) || (t === 'yemek' && E.kaynak.yemek < EK.yemekGerek(E, 'tam')) || (t === 'yakit' && !E.kaynak.yakit);
       var k = yap('div', az ? 'az' : ''); k.appendChild(simge(KAYNAK_SIMGE[t])); k.appendChild(yap('b', '', E.kaynak[t])); k.appendChild(yap('span', '', M.kaynak[t])); l.appendChild(k);
     });
     p.appendChild(l);
     var m = yap('div', 'moral'), c = yap('div', 'cubuk'), d = yap('i'); d.style.width = E.moral + '%'; c.appendChild(d);
     m.appendChild(yap('b', '', M.moral.ad)); m.appendChild(c); m.appendChild(yap('span', '', M.moral.duzey[Math.min(4, Math.floor(E.moral / 20))]));
-    m.appendChild(yap('span', 'sayi', yaz(M.moral.kisi, { n: EK.kisiSayisi() }))); p.appendChild(m);
+    m.appendChild(yap('span', 'sayi', yaz(M.moral.kisi, { n: EK.kisiSayisi(E) }))); p.appendChild(m);
   }
   function notlar(p, baslik, liste) {
     if (!liste.length) return;
@@ -62,6 +68,9 @@
   }
   function portre(kisi) {
     var t = yap('canvas', 'portre'); t.width = t.height = 112; YV.gorsel.portre(t.getContext('2d'), kisi, 112); return t;
+  }
+  function sahne(p, kim, vakit) {
+    var t = yap('canvas', 'sahne'); t.width = 720; t.height = 400; YV.gorsel.kapiSahne(t.getContext('2d'), 720, 400, kim, vakit); p.appendChild(t);
   }
   function isBilgi(is, kisi) { return M.is[is][kisi] || M.is[is].bilgi; }
 
@@ -85,7 +94,7 @@
           if (!E.jenerator) p.appendChild(yap('p', 'uyari', M.panel.jenBozuk));
           notlar(p, M.panel.dunGece, E.notlar);
           p.appendChild(yap('h2', '', M.panel.isler));
-          EK.KISILER.forEach(function (k) {
+          E.liste.slice().forEach(function (k) {
             var d = E.kisiler[k], s = yap('button', 'kisi' + (acik === k ? ' acik' : '')), y = yap('div'); s.type = 'button';
             s.appendChild(portre(k)); y.appendChild(yap('b', '', M.kisi[k].ad)); y.appendChild(yap('span', '', M.kisi[k].is)); s.appendChild(y);
             s.appendChild(yap('em', d.yarali ? 'yarali' : '', d.yarali ? yaz(M.ekip.yarali, { n: d.yarali }) : M.is[d.is].ad));
@@ -133,7 +142,7 @@
         p.appendChild(yap('h1', '', yaz(M.panel.aksam, { n: D.gun }))); geciciMetin(p, M.gecici.aksam);
         notlar(p, M.panel.bugun, E.aksam); kaynaklar(p, E);
         p.appendChild(yap('h2', '', M.panel.sofra));
-        p.appendChild(yap('p', '', yaz(M.panel.suGider, { n: Math.min(E.kaynak.su, EK.kisiSayisi()) })));
+        p.appendChild(yap('p', '', yaz(M.panel.suGider, { n: Math.min(E.kaynak.su, EK.kisiSayisi(E)) })));
         var l = yap('div', 'isler');
         ['bol', 'tam', 'yarim', 'yok'].forEach(function (t) {
           var n = EK.yemekGerek(E, t), yeter = n <= E.kaynak.yemek;
@@ -144,6 +153,42 @@
         });
         p.appendChild(l);
       }, 'defter');
+    },
+    // Gece kapıda: konuş, sor, karar ver
+    kapi: function (D, karar) {
+      var E = D.ekip, g = E.kapi, S = M.gecici.kapi, soz = S[g.kim], hak = YV.ayar.kapi.soruHakki, soruldu = [];
+      function ciz(kaydirma) {
+        panelAc(function (p) {
+          sahne(p, g.kim, 'gece');
+          p.appendChild(yap('h1', '', yaz(M.panel.gece, { n: D.gun }))); geciciMetin(p, S.calindi);
+          if (EK.yapanlar(E, 'nobet').indexOf('kaan') >= 0) p.appendChild(yap('p', 'yan', g.suphe ? S.kaanSupheli : S.kaanRahat));
+          p.appendChild(yap('p', 'soz', soz.ilk));
+          soruldu.forEach(function (q) { p.appendChild(yap('p', 'sor', S.sorular[q])); p.appendChild(yap('p', 'soz', soz[q])); });
+          if (soruldu.length < hak) {
+            p.appendChild(yap('p', 'yan', yaz(M.panel.soruHakki, { n: hak - soruldu.length })));
+            var l = yap('div', 'sorular');
+            Object.keys(S.sorular).forEach(function (q) {
+              if (soruldu.indexOf(q) >= 0) return;
+              var b = yap('button', '', S.sorular[q]); b.type = 'button'; b.onclick = function () { soruldu.push(q); ciz(el('panel').scrollTop); }; l.appendChild(b);
+            });
+            p.appendChild(l);
+          }
+          // Üç seçenek aynı görünür: oyun hangisinin doğru olduğunu söylemez.
+          var q = yap('div', 'karar'); p.appendChild(q);
+          dugme(q, M.dugme.yerVar, function () { karar('al'); });
+          dugme(q, M.dugme.yerYok, function () { karar('gonder'); });
+          var v = YV.ayar.kapi.verilenYemek, y = dugme(q, M.dugme.yemekVer, function () { karar('yemek'); });
+          y.appendChild(yap('small', '', yaz(M.dugme.yemekVerBilgi, { n: v }))); y.disabled = E.kaynak.yemek < v;
+        }, 'kapi', kaydirma);
+      }
+      ciz(0);
+    },
+    karsi: function (D, kim, hal, karar) {
+      panelAc(function (p) {
+        sahne(p, kim, 'gunduz'); p.appendChild(yap('h1', '', M.kisi[kim].ad)); geciciMetin(p, M.gecici.disarida[hal]);
+        if (hal === 'ariyor') { var q = yap('div', 'karar'); p.appendChild(q); dugme(q, M.dugme.yerVar, function () { karar('al'); }); dugme(q, M.dugme.yerYok, function () { karar('gonder'); }); }
+        else dugme(p, M.dugme.hoscakal, function () { karar('tamam'); });
+      }, 'kapi');
     }
   };
 

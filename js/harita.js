@@ -190,6 +190,7 @@
       ['yakit', 38.4, 4.6, 'kilitli'], ['yakit', 38.4, 6.3, 'kilitli'], ['un', 37.2, 4.5, 'kilitli'], ['ilac', 36.2, 4.5, 'kilitli'], ['konserve', 37, 6.5, 'kilitli']
     ],
     isaretYerleri: [[3.5, 11.5], [43.5, 11.5], [12.5, 10.6], [37.5, 34.6], [11.5, 34.6], [6.5, 46]],
+    karsilasma: [[30, 35.4], [20.6, 46.6], [34, 20.5], [24.8, 56.5], [16.5, 20.5]], // geri çevrilenlerin görünebileceği yerler
     kilit: kilit, kilitAc: kilitAc,
     // Herkesin lojmanda işini yaptığı yer
     isYerleri: { mutfak: [19.4, 66.6], su: [20.5, 69.6], bahce: [21.5, 77.6], hayvan: [27, 79.6], jenerator: [25.5, 69.4], nobet: [24.7, 62], revir: [26.9, 74.7], harita: [26.6, 66.4], dinlen: [26.6, 77.6] },
