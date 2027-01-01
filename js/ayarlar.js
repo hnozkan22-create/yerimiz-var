@@ -33,6 +33,9 @@ YV.ayar = {
     esyaAl: 44,
     kapi: 90,
     saat: 620,
+    kamyon: 640,
+    korna: 900,
+    siren: 1900,
     geceCarpani: 1.25,      // gece ortalık sessizdir, ses daha uzağa gider
     zemin: { ekin: 1.5, cimen: 0.85, toprak: 0.9, asfalt: 1, kaldirim: 1, beton: 1, market: 1, bahce: 0.9 },
     adimArasi: { yavas: 0.62, yuru: 0.42, kos: 0.27 }
@@ -61,7 +64,7 @@ YV.ayar = {
   },
 
   // Ertesi gün boşalan yerlerin ne kadarı yeniden dolar (0 ile 1 arası)
-  yenilenme: { market: 0.4, kilitli: 0.3 },
+  yenilenme: { market: 0.4, kilitli: 0.3, uzak: 0.25 },
   isaretEsya: ['konserve', 'su', 'un'],   // Ayça'nın bulduğu yerde çıkanlar
 
   ekip: {
@@ -94,6 +97,24 @@ YV.ayar = {
     dusukMoral: 35, dusukVerim: 0.6,  // moral bunun altındaysa işler yarım çıkar
     jeneratorBozulma: 0.2             // bakılmayan jeneratör her gece bu olasılıkla bozulur
   },
+
+  kamyon: {
+    hiz: 205, donus: 2.5, yaricap: 19,
+    zemin: { asfalt: 1, toprak: 0.85, kaldirim: 0.9, beton: 0.9, diger: 0.5 },
+    kasa: 24,                 // kasanın alacağı yer
+    yakitKare: 130,           // bir yakıtla kaç kare gider
+    benguSes: 0.55,           // Bengü sürerken sesin kaçta kaçı çıkar
+    evUzaklik: 260,           // lojman kapısına bu kadar yakınsa evde sayılır
+    sarmaKisi: 5, sarmaSure: 5,  // kamyon dururken bu kadar kişi bu kadar saniye sararsa yakalanırsın
+    kornaArasi: 2
+  },
+  suru: { sayi: 14, hiz: 62, kacisHiz: 120, cagri: 150, cagriAlaz: 260, urkme: 110, ortu: 72, ortuSayi: 5 },
+  siren: { calma: 25, vurus: 1.6 },
+  tel: { uzaklik: 90, rahatsiz: 3, moralSinir: -8, kapiKapali: 6 },  // tellere yığılanlar
+
+  // Seviyeler
+  gokce: { ilkEsik: 12, esya: 1, bolge: 4, gun: 2, nefes: 1.5, sessiz: 0.08, canta: 1 },
+  ustalik: [3, 8, 15],        // bir işte kaç gün çalışınca yıldız kazanılır
 
   // Kapıya gelenler
   kapi: {

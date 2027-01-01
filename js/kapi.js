@@ -14,7 +14,7 @@
   function calindiMi(E, gun) {
     E.kapi = null;
     var kalan = GELENLER.filter(function (k) { return !E.gelen[k]; });
-    if (!kalan.length || gun < A.ilkGece) return false;
+    if (!kalan.length || E.tel >= YV.ayar.tel.kapiKapali || gun < A.ilkGece) return false;
     if (gun > A.ilkGece && (gun - E.sonKapi < 2 || Math.random() > A.olasilik)) return false;
     E.sonKapi = gun;
     if (gun > A.ilkGece && !EK.yapan(E, 'nobet') && Math.random() < A.duyulmama) { E.notlar.push(M.ekip.gece.duyulmadi); return false; }

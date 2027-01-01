@@ -50,7 +50,8 @@ YV.metin = {
       'Onlar görmez. Sesi duyar, çok yaklaşırsan kokunu alır.',
       'Joystick\'i az itersen sessiz yürürsün.',
       'Koşarsan uzaktakiler de duyar.',
-      'Çalar saati kur, uzağa bırak. Oraya giderler.'
+      'Çalar saati kur, uzağa bırak. Oraya giderler.',
+      'Kamyon hızlıdır ama çok ses çıkarır.'
     ]
   },
 
@@ -59,7 +60,8 @@ YV.metin = {
     saat: 'Saat kur', saatKurulu: '{n} sn', saatCaliyor: 'Çalıyor', saatYerde: 'Saat yerde',
     sure: '{n} sn', canta: 'Çanta {n}/{k}', ara: 'Ara ver',
     devam: 'Devam et', birak: 'Bırak', yeniden: 'Sabaha dön', gunBasla: 'Güne başla', isSec: 'İşi seç',
-    kapiAc: 'Kapıyı aç', kilitli: 'Kilitli', konus: '{ad} ile konuş', gunuBitir: 'Günü bitir',
+    kapiAc: 'Kapıyı aç', kilitli: 'Kilitli', konus: '{ad} ile konuş', gunuBitir: 'Günü bitir', harita: 'Harita', kapat: 'Kapat',
+    bin: 'Kamyona bin', in: 'İn', yukle: 'Kasaya koy', bosalt: 'Kamyonu boşalt', korna: 'Korna', siren: 'Sireni çalıştır',
     yerVar: 'Yerimiz var', yerYok: 'Yerimiz yok', yemekVer: 'Yemek ver, gönder', yemekVerBilgi: '{n} yemek gider', hoscakal: 'Yoluna devam et',
     kayittan: 'Devam et', yeniOyun: 'Yeni oyun', yeniOyunEmin: 'Kayıt silinsin, baştan başla'
   },
@@ -91,12 +93,22 @@ YV.metin = {
     harita: { ad: 'Harita', bilgi: 'Bir pil harcar, yarın için yeni bir yer bulur.' },
     dinlen: { ad: 'Dinlenir', bilgi: 'Moral biraz artar.', selin: 'Sökükleri diker, moral daha çok artar.' }
   },
+  bolge: {
+    lojman: 'Lojman', market: 'Market', mahalle: 'Mahalle', ciftlik: 'Çiftlik', eczane: 'Eczane', okul: 'Okul',
+    koy: 'Köy', sanayi: 'Sanayi', hastane: 'Hastane', fabrika: 'Un fabrikası', tunel: 'Tünel'
+  },
+  tabela: { okul: 'OKUL', eczane: 'ECZANE', hastane: 'HASTANE', atolye: 'SANAYİ', fabrika: 'UN FABRİKASI', tunel: 'TÜNEL' },
+  seviye: {
+    gokce: 'Gökçe {n}. seviye', kalan: 'Sonraki seviyeye {n} puan', sec: 'Seviye atladın. Birini seç:',
+    nefes: 'Uzun nefes', nefesBilgi: 'Daha uzun koşarsın.', sessiz: 'Sessiz adım', sessizBilgi: 'Adımların daha az duyulur.', canta: 'Büyük çanta', cantaBilgi: 'Çantana 1 yer daha.',
+    usta: '{ad}, {is} işinde ustalaştı: {yildiz}', bilgi: 'Aynı işi yapan ustalaşır, yıldız kazanır.'
+  },
   ekip: {
     yarali: 'Yaralı, {n} gün', onunYerine: 'Şimdi: {ad}',
     sonuc: {
       su: '{ad} {n} su taşıdı.', bahce: '{ad} bahçeden {n} yemek topladı.', hayvan: '{ad} ahırdan {n} yemek getirdi.',
       jenTamir: '{ad} jeneratörü onardı.', jenOlmadi: '{ad} jeneratörü onaramadı.', jenBakim: '{ad} jeneratöre baktı.',
-      harita: '{ad} haritada yeni bir yer buldu.', haritaPil: 'Pil yok, {ad} haritaya bakamadı.'
+      harita: '{ad} haritada yeni bir yer buldu.', haritaBolge: '{ad} haritada yeni bir yer buldu: {yer}.', haritaPil: 'Pil yok, {ad} haritaya bakamadı.'
     },
     kapi: {
       al: '{ad} içeri girdi.', gonder: '{ad} gitti.', yemek: '{ad} yola çıktı. Yanına {n} yemek verildi.',
@@ -105,7 +117,7 @@ YV.metin = {
     gece: {
       duyulmadi: 'Gece kapı çalınmış olabilir. Sabah eşikte ayak izi vardı.',
       porsiyon: { yok: 'Aç yatıldı.', yarim: 'Yarım porsiyon yendi.', tam: 'Herkes yemeğini yedi.', bol: 'Sofra doluydu.' },
-      susuz: 'Su yetmedi.', kalabalik: 'Ev kalabalık, herkes rahat uyuyamadı.', yakitYok: 'Yakıt yok, gece karanlık geçti.', jenBozuk: 'Jeneratör bozuk, gece karanlık geçti.',
+      tel: 'Gece tellerde {n} kişi vardı, ses kesilmedi.', susuz: 'Su yetmedi.', kalabalik: 'Ev kalabalık, herkes rahat uyuyamadı.', yakitYok: 'Yakıt yok, gece karanlık geçti.', jenBozuk: 'Jeneratör bozuk, gece karanlık geçti.',
       jenBozuldu: 'Gece jeneratör bozuldu.', nobetYok: 'Nöbet tutan olmadı, kimse iyi uyuyamadı.', iyilesti: '{ad} iyileşti.',
       moralArtti: 'Moral {n} arttı.', moralDustu: 'Moral {n} düştü.', moralAyni: 'Moral aynı kaldı.'
     }
@@ -122,7 +134,8 @@ YV.metin = {
     topla: 'Rafa yaklaş, "Al" düğmesine bas.',
     don: 'Çantadakileri lojmana götür.',
     depo: 'Depo kapağı avluda. Yanına gidip bırak.',
-    aksam: 'Hava kararıyor. Lojmana dön.'
+    aksam: 'Hava kararıyor. Lojmana dön.',
+    surus: 'Joystick ile sür. Yolda daha hızlı gider.', gizli: 'Sürünün içindesin, seni fark etmiyorlar.', bolge: '{ad} tarafındasın.', hedef: 'Hedefin: {ad}.'
   },
 
   bildirim: {
@@ -139,12 +152,14 @@ YV.metin = {
     yaralandi: '{ad} yaralandı, lojmana döndü.',
     konus: '{ad}: {soz}',
     kayitBozuk: 'Kayıt okunamadı, yeni oyun başladı.', kayitYok: 'Bu tarayıcı kaydetmeye izin vermiyor.',
+    bolge: 'Yeni yer: {ad}', yakitBitti: 'Yakıt bitti.', yakitYok: 'Kamyonda yakıt yok.', yuklendi: 'Kasaya kondu. Kasa {n}/{k}', bosaldi: 'Kamyon boşaldı: {ad}',
+    siren: 'Siren çalıyor.', sarildi: 'Etrafın sarılıyor, uzaklaş.', tel: 'Tellerde {n} kişi var.', seviye: 'Gökçe seviye atladı.', hedef: 'Ok artık orayı gösteriyor: {ad}',
     nefes: 'Nefesin kesildi.'
   },
 
   panel: {
     canta: 'Çanta', depo: 'Depo', bos: 'Boş',
-    ara: 'Ara verildi', gece: '{n}. gün, gece', soruHakki: '{n} soru sorabilirsin',
+    ara: 'Ara verildi', harita: 'Harita', haritaBilgi: 'Gitmek istediğin yere dokun, ok orayı göstersin.', kasa: 'Kamyon kasası {n}/{k}', tel: 'Tellerde {n} kişi var.', gece: '{n}. gün, gece', soruHakki: '{n} soru sorabilirsin',
     yakalandi: 'Yakalandın',
     yakalandiBilgi: 'Bu sabaha dönersin. Bugün olanlar geri alınır.',
     sabah: '{n}. gün, sabah', dunGece: 'Dün gece', isler: 'Bugünün işleri', jenBozuk: 'Jeneratör bozuk.',
@@ -153,7 +168,7 @@ YV.metin = {
     suGider: 'Herkes su içer, {n} su gider.'
   },
 
-  harita: { market: 'MARKET', marketOk: 'Market', lojmanOk: 'Lojman', isaretOk: 'Yeni yer' },
+  harita: { market: 'MARKET', marketOk: 'Market', lojmanOk: 'Lojman', isaretOk: 'Yeni yer', kamyonOk: 'Kamyon', sen: 'Sen', bilinmiyor: '?' },
   hata: 'Bir hata oldu. Bu yazıyı Claude\'a gönder: '
 };
 

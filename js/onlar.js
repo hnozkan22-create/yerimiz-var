@@ -12,16 +12,17 @@
     });
   }
 
-  function yonel(o, x, y, guc) {
+  function yonel(o, x, y, guc, hedef) {
     if (!o.hedef) { o.isaret = 0.9; o.takip = 0; o.ex = o.x; o.ey = o.y; }
-    o.hedef = H.ulasilir(x, y); o.guc = guc; o.yonSure = 0;
+    o.hedef = hedef || H.ulasilir(x, y); o.guc = guc; o.yonSure = 0;
   }
 
   // Bir ses çıktı. Duyan herkes, daha güçlü bir sese gitmiyorsa oraya döner.
   function duy(liste, x, y, uzaklik) {
+    var hedef = null;
     liste.forEach(function (o) {
       var guc = uzaklik - Math.hypot(o.x - x, o.y - y);
-      if (guc > 0 && guc >= o.guc * 0.9) yonel(o, x, y, guc);
+      if (guc > 0 && guc >= o.guc * 0.9) yonel(o, x, y, guc, { x: (hedef = hedef || H.ulasilir(x, y)).x, y: hedef.y });
     });
   }
 
@@ -35,6 +36,8 @@
   // Oyuncuyu yakalayan olursa true döner.
   function guncelle(liste, oyuncu, guvende, dt) {
     var yakalandi = false;
+    // Uzakta duranlar hesaba katılmaz: telefon yorulmasın.
+    liste = liste.filter(function (o) { return o.hedef || (Math.abs(o.x - oyuncu.x) < 900 && Math.abs(o.y - oyuncu.y) < 900); });
     liste.forEach(function (o, i) {
       o.guc = Math.max(0, o.guc - A.unutma * dt);
       o.isaret = Math.max(0, o.isaret - dt);

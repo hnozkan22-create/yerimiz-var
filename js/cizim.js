@@ -1,7 +1,7 @@
 // EKRANA ÇİZME: kamera, harita parçaları, karanlık, ses halkaları, yön okları.
 (function () {
   var K = YV.ayar.kare, H = YV.harita, G = YV.gorsel, T = document.getElementById('tuval'), c = T.getContext('2d', { alpha: false });
-  var PARCA = 8, parcalar = new Map(), olcek = 1, dpr = 1, gw = 1, gh = 1, kam = { x: 0, y: 0 }, catiSaydam = 1, catiResim = null;
+  var PARCA = 8, parcalar = new Map(), olcek = 1, dpr = 1, gw = 1, gh = 1, kam = { x: 0, y: 0 }, catilar = new Map(), ileri = { x: 0, y: 0 };
   var agaclar = H.nesneler.filter(function (n) { return n.tip === 'agac'; });
 
   // Bir kez üretilen yumuşak resimler
@@ -23,13 +23,15 @@
     var eski = olcek;
     olcek = Math.max(1, Math.round(Math.min(T.width, T.height) / YV.ayar.ekrandaKare)) / K; // kare tam piksel olsun, çizgi kalmasın
     gw = T.width / olcek; gh = T.height / olcek;
-    if (eski !== olcek || !catiResim) {
-      parcalar.clear();
-      var m = H.market;
-      catiResim = document.createElement('canvas');
-      catiResim.width = m.w * K * olcek; catiResim.height = (m.h + 1) * K * olcek;
-      var b = catiResim.getContext('2d'); b.scale(olcek, olcek); b.translate(-m.x * K, -m.y * K); G.marketCati(b);
-    }
+    if (eski !== olcek) { parcalar.clear(); catilar.clear(); }
+  }
+  // Çatı resimleri gerektikçe çizilir, son görülen birkaçı saklanır.
+  function catiResmi(m) {
+    var t = catilar.get(m); if (t) return t;
+    if (catilar.size >= 6) catilar.delete(catilar.keys().next().value);
+    t = document.createElement('canvas'); t.width = (m.w + 2) * K * olcek; t.height = (m.h + 2) * K * olcek;
+    var b = t.getContext('2d'); b.scale(olcek, olcek); b.translate(-(m.x - 1) * K, -(m.y - 1) * K); G.cati(b, m);
+    catilar.set(m, t); return t;
   }
 
   // Değişmeyen zemin ve binalar 8x8 karelik resimlere bir kez çizilir.
@@ -56,7 +58,10 @@
   function ciz(D, dt) {
     var o = D.oyuncu, i, p;
     // Kamera: oyuncu biraz yukarıda dursun, düğmelerin altında kalmasın.
-    var hx = sinirla(o.x - gw / 2, 0, Math.max(0, H.W * K - gw)), hy = sinirla(o.y - gh * 0.45, 0, Math.max(0, H.H * K - gh));
+    // Kamyonda kamera gidilen yöne kayar ki önünü gör.
+    var k2 = D.kamyon, hizli = k2.binili ? k2.hiz / YV.ayar.kamyon.hiz : 0;
+    ileri.x += (Math.cos(k2.aci) * 90 * hizli - ileri.x) * Math.min(1, dt * 2); ileri.y += (Math.sin(k2.aci) * 170 * hizli - ileri.y) * Math.min(1, dt * 2);
+    var hx = sinirla(o.x + ileri.x - gw / 2, 0, Math.max(0, H.W * K - gw)), hy = sinirla(o.y + ileri.y - gh * 0.45, 0, Math.max(0, H.H * K - gh));
     var t = D.kameraAtla ? 1 : Math.min(1, dt * 7); D.kameraAtla = false;
     kam.x += (hx - kam.x) * t; kam.y += (hy - kam.y) * t;
     var kx = Math.round(kam.x * olcek), ky = Math.round(kam.y * olcek), cam = { x: kx / olcek, y: ky / olcek };
@@ -75,20 +80,25 @@
       G.esya(c, e.tip, e.x, e.y, 1.1);
     });
     if (D.saat.yerde) G.saat(c, D.saat.x, D.saat.y, D.saat.caliyor ? D.zaman : 0);
+    if (D.siren > 0 || gorunur(H.siren, 40)) G.sirenIsik(c, D.siren > 0 ? D.zaman : 0);
     // Kişiler: aşağıdaki öndedir, üstte çizilir.
-    var kisiler = D.onlar.concat(D.yoldaslar, D.evdekiler, D.karsi || [], [o]).filter(function (n) { return gorunur(n, 40); });
+    var kisiler = D.onlar.concat(D.kamyon.binili ? [] : D.yoldaslar.concat(o), D.evdekiler, D.karsi || [], D.suru, D.kamyon).filter(function (n) { return gorunur(n, 70); });
     kisiler.sort(function (a, b) { return a.y - b.y; });
-    kisiler.forEach(function (n) { if (n === o) G.kisi(c, o, 'gokce', D.zaman); else if (n.kisi) G.kisi(c, n, n.kisi, D.zaman); else G.onlardanBiri(c, n, D.zaman); });
+    kisiler.forEach(function (n) { if (n.kamyon) G.kamyon(c, n, YV.kamyon.kasaYer(D) / YV.ayar.kamyon.kasa, D.karanlik); else if (n.koyun) G.koyun(c, n); else if (n === o) G.kisi(c, o, 'gokce', D.zaman); else if (n.kisi) G.kisi(c, n, n.kisi, D.zaman); else G.onlardanBiri(c, n, D.zaman); });
 
     if (D.karsi) G.sozBalonu(c, D.karsi.x, D.karsi.y - 48);
 
     // Kilitli deponun çatısı ve kapısı
     if (!D.kilitAcik && gorunur(H.kilit, 260)) G.kilitliDepo(c);
 
-    // Market çatısı: içeri girince ya da kapıya varınca açılır.
-    var m = H.market, ac = H.icinde({ x: m.x, y: m.y - 1, w: m.w, h: m.h + 1.6 }, o.x, o.y);
-    catiSaydam += ((ac ? 0 : 1) - catiSaydam) * Math.min(1, dt * 6);
-    if (catiSaydam > 0.02) { c.globalAlpha = catiSaydam; c.drawImage(catiResim, m.x * K, m.y * K, m.w * K, (m.h + 1) * K); c.globalAlpha = 1; }
+    // Çatılar: içeri girince ya da kapıya varınca açılır.
+    H.yapilar.forEach(function (m) {
+      if (!gorunur({ x: (m.x + m.w / 2) * K, y: (m.y + m.h / 2) * K }, 360)) return;
+      var ac = !D.kamyon.binili && H.icinde({ x: m.x - 0.2, y: m.y - 1, w: m.w + 0.4, h: m.h + 1.6 }, o.x, o.y);
+      m.saydam = m.saydam === undefined ? 1 : m.saydam + ((ac ? 0 : 1) - m.saydam) * Math.min(1, dt * 6);
+      if (m.saydam <= 0.02) return;
+      var r = catiResmi(m); c.globalAlpha = m.saydam; c.drawImage(r, (m.x - 1) * K, (m.y - 1) * K, (m.w + 2) * K, (m.h + 2) * K); c.globalAlpha = 1;
+    });
 
     for (i = 0; i < agaclar.length; i++) {
       p = agaclar[i]; var ax = p.x * K + 16, ay = p.y * K + 14;
@@ -155,7 +165,7 @@
       var x = (hedef.x - cam.x) * oran, y = (hedef.y - cam.y) * oran;
       if (x > 10 && x < w - 10 && y > 60 && y < h - 40) return;
       var a = Math.atan2(y - h * 0.45, x - w / 2);
-      x = sinirla(x, 42, w - 42); y = sinirla(y, 128, h - 250);
+      x = sinirla(x, 42, w - 42); y = sinirla(y, 150, h - (x > w - 190 ? 330 : 250));
       konan.forEach(function (k) { if (Math.abs(k[0] - x) < 56 && Math.abs(k[1] - y) < 46) y = k[1] + (k[1] > h / 2 ? -48 : 48); }); // oklar üst üste binmesin
       konan.push([x, y]);
       c.font = '600 13px "Roboto Condensed","Avenir Next Condensed",sans-serif-condensed,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -167,7 +177,9 @@
     if (!D.lojmanda) ok(H.lojmanKapi, YV.metin.harita.lojmanOk);
     var yeni = D.esyalar.filter(function (e) { return e.yer === 'isaret' && !e.alindi; })[0];
     if (yeni && !D.karanlik) ok(yeni, YV.metin.harita.isaretOk);
-    if (!D.marketteMi && !D.karanlik) ok(H.marketKapi, YV.metin.harita.marketOk);
+    var he = D.ekip.hedef, q = H.bolgeler[he];
+    if (!D.karanlik && D.bolge !== he) ok(he === 'market' ? H.marketKapi : { x: (q.x + q.w / 2) * K, y: (q.y + q.h / 2) * K }, YV.metin.bolge[he]);
+    if (!D.kamyon.binili && !D.lojmanda && !YV.kamyon.evde(D)) ok(D.kamyon, YV.metin.harita.kamyonOk);
   }
 
   addEventListener('resize', boyutla);
